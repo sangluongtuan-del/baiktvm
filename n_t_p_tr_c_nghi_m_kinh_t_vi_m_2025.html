@@ -1,0 +1,3644 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Trắc Nghiệm Kinh Tế Vi Mô 2025</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Hiệu ứng chuyển động mượt mà */
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Kinh Tế Vi Mô 2025</h1>
+                    <p class="text-xs text-slate-500">Tổng hợp trắc nghiệm theo từng chương (Update 2025)</p>
+                </div>
+            </div>
+
+            <!-- Thanh chuyển chế độ (Luyện tập chính vs Sửa câu sai) -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+                <button id="tabMain" onclick="switchMode('main')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>Luyện tập chính</span>
+                    <span id="mainTotalBadge" class="text-xs bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md">0</span>
+                </button>
+                <button id="tabWrong" onclick="switchMode('wrong')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                    <span>Sửa câu sai</span>
+                    <span id="wrongCountBadge" class="text-xs bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-md font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+
+        <!-- Thanh công cụ & Lọc theo chương (Chỉ hiển thị ở chế độ chính) -->
+        <div id="mainControls" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2" id="chapterFilters">
+                    <!-- Nút lọc chương sẽ được render bằng JS -->
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetMainProgress()" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Làm lại phần chính
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh thống kê nhanh & Tìm kiếm -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                <div class="flex items-center gap-4 text-sm">
+                    <span class="text-slate-600">Đã làm: <strong id="statAnswered" class="text-slate-900">0</strong>/<span id="statFilteredTotal">0</span></span>
+                    <span class="text-emerald-600 font-medium">Đúng: <strong id="statCorrect">0</strong></span>
+                    <span class="text-rose-600 font-medium">Sai: <strong id="statWrong">0</strong></span>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Tìm kiếm câu hỏi..." class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all">
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner thông tin cho chế độ Sửa câu sai -->
+        <div id="wrongControls" class="hidden bg-rose-50 border border-rose-200 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <div class="bg-rose-100 text-rose-600 p-2 rounded-xl mt-0.5">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-rose-900">Khu vực khắc phục câu làm sai</h2>
+                    <p class="text-sm text-rose-700 mt-0.5">Khi bạn chọn đúng đáp án của một câu tại đây, câu đó sẽ tự động được <strong>xóa khỏi danh sách câu sai</strong>. Dữ liệu và tiến độ ở phần Luyện tập chính hoàn toàn không bị ảnh hưởng.</p>
+                </div>
+            </div>
+            <button onclick="clearAllWrong()" id="btnClearWrong" class="shrink-0 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-white border border-rose-200 hover:bg-rose-100 rounded-xl transition-colors shadow-sm">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                Xóa tất cả
+            </button>
+        </div>
+
+        <!-- Khu vực hiển thị câu hỏi -->
+        <div id="questionsContainer" class="flex flex-col gap-5">
+            <!-- Các thẻ câu hỏi sẽ được render ở đây -->
+        </div>
+
+        <!-- Trạng thái trống (Khi không còn câu sai hoặc tìm không thấy) -->
+        <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center flex flex-col items-center justify-center gap-3 shadow-sm">
+            <div id="emptyIcon" class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+            </div>
+            <h3 id="emptyTitle" class="text-lg font-bold text-slate-900">Tuyệt vời! Không có câu sai nào</h3>
+            <p id="emptyDesc" class="text-sm text-slate-500 max-w-md">Bạn chưa làm sai câu nào hoặc đã sửa xong tất cả các câu sai. Hãy quay lại phần luyện tập chính để tiếp tục nhé!</p>
+            <button onclick="switchMode('main')" class="mt-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm">
+                Về phần Luyện tập chính
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Thông báo Toast (Thay thế alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toastContent" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-900">
+            <i id="toastIcon" data-lucide="info" class="w-4 h-4"></i>
+            <span id="toastMessage">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận (Thay thế confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl fade-in">
+            <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Xác nhận</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 mt-2">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            <div class="flex items-center justify-end gap-2 mt-6">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Hủy</button>
+                <button id="confirmActionBtn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-sm">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dữ liệu câu hỏi và Logic ứng dụng -->
+    <script>
+        /**
+         * Toàn bộ dữ liệu câu hỏi trắc nghiệm từ file PDF:
+         * "TRẮC NGHIỆM TƯNG CHƯƠNG 2025 - Vi mô (Trường Đại học Thăng Long)"
+         * Các đáp án đúng được đánh dấu theo ký hiệu tích (☑) trong tài liệu gốc.
+         */
+        const quizData = [
+            // ================= CHƯƠNG 1 =================
+            {
+                id: "c1_1", chapter: "Chương 1",
+                question: "Câu 1. Giả thiết được sử dụng trong lý thuyết hành vi người tiêu dùng là:",
+                options: [
+                    { k: "a", t: "Sở thích có tính hoàn chỉnh" },
+                    { k: "b", t: "Các loại hàng đều có mức độ hữu ích như nhau" },
+                    { k: "c", t: "Người tiêu dùng luôn muốn tiêu dùng nhiều hơn là ít." },
+                    { k: "d", t: "Sở thích có tính bắc cầu" },
+                    { k: "e", t: "(a), (c) và (d) đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c1_2", chapter: "Chương 1",
+                question: "Câu 2. Theo thuyết thỏa dụng, với một người tiêu dùng thì:",
+                options: [
+                    { k: "a", t: "TU luôn tăng khi tiêu dùng nhiều hơn" },
+                    { k: "b", t: "MU có thể lớn hơn, nhỏ hơn hoặc bằng 0" },
+                    { k: "c", t: "Nếu MU giảm thì TU không thể tăng" },
+                    { k: "d", t: "(b) và (c) đều đúng" },
+                    { k: "e", t: "Không có phương án đúng trong các phương án trên" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_3", chapter: "Chương 1",
+                question: "Câu 3. Độ thoả dụng cận biên (lợi ích cận biên) là:",
+                options: [
+                    { k: "a", t: "Là sự thay đổi của mức độ thỏa mãn (lợi ích) khi tăng tiêu dùng thêm một đơn vị hàng hóa" },
+                    { k: "b", t: "Là sự thay đổi của tổng lợi nhuận khi giá cả thay đổi một đơn vị." },
+                    { k: "c", t: "Là sự thay đổi của mức độ hữu ích bình quân khi tăng tiêu dùng thêm một đơn vị hàng." },
+                    { k: "d", t: "Lợi ích tăng thêm từ tiêu dùng đơn vị hàng hóa cuối cùng" },
+                    { k: "e", t: "(a) và (d) đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c1_4", chapter: "Chương 1",
+                question: "Câu 4. Nếu độ thỏa dụng biên có xu hướng dương và giảm dần khi gia tăng lượng tiêu dùng thì:",
+                options: [
+                    { k: "a", t: "Tổng độ thỏa dụng sẽ giảm dần" },
+                    { k: "b", t: "Tổng độ thỏa dụng sẽ tăng dần" },
+                    { k: "c", t: "Tổng độ thỏa dụng sẽ không đổi" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_5", chapter: "Chương 1",
+                question: "Câu 5. Tổng lợi ích luôn luôn tăng trong trường hợp:",
+                options: [
+                    { k: "a", t: "Lợi ích cận biên âm" },
+                    { k: "b", t: "Lợi ích cận biên dương" },
+                    { k: "c", t: "Lợi ích cận biên bằng 0" },
+                    { k: "d", t: "(b) và (c) đều đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_6", chapter: "Chương 1",
+                question: "Câu 6. Khi độ thỏa dụng biên bằng 0, tổng độ thỏa dụng (TU):",
+                options: [
+                    { k: "a", t: "Giảm dần" },
+                    { k: "b", t: "Tăng dần" },
+                    { k: "c", t: "Cực đại" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_7", chapter: "Chương 1",
+                question: "Câu 7. Người tiêu dùng tiêu dùng 4 sản phẩm thì có tổng độ thỏa dụng bằng 20, tiêu dùng 5 sản phẩm thì tổng độ thỏa dụng bằng 23. Vậy độ thỏa dụng biên của sản phẩm thứ 5 bằng:",
+                options: [
+                    { k: "a", t: "43" },
+                    { k: "b", t: "1" },
+                    { k: "c", t: "3" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_8", chapter: "Chương 1",
+                question: "Câu 8. Đường bàng quan là đường:",
+                options: [
+                    { k: "a", t: "Tập hợp các giỏ hàng mang lại cho người tiêu dùng lượng hàng hóa như nhau" },
+                    { k: "b", t: "Tập hợp các giỏ hàng mang lại cho người tiêu dùng mức độ thỏa dụng như nhau" },
+                    { k: "c", t: "Tập hợp các giỏ hàng hóa có cùng tổng chi phí" },
+                    { k: "d", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_9", chapter: "Chương 1",
+                question: "Câu 9. Điều nào dưới đây KHÔNG đúng:",
+                options: [
+                    { k: "a", t: "Các đường bàng quan có độ dốc âm và đường bàng quan cao hơn được ưa thích hơn" },
+                    { k: "b", t: "Các đường bàng quan của cùng một người tiêu dùng thì không cắt nhau" },
+                    { k: "c", t: "Các đường bàng quan của hai người tiêu dùng khác nhau thì có thể cắt nhau" },
+                    { k: "d", t: "Các đường bàng quan khác nhau biểu diễn độ thỏa dụng (lượng lợi ích) giống nhau" },
+                    { k: "e", t: "Đường bàng quan được dùng để so sánh mức độ hữu ích của các giỏ hàng khi tiêu dùng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_10", chapter: "Chương 1",
+                question: "Câu 10. Tất cả các giỏ hàng hóa nằm trên một đường bàng quan có điểm chung là:",
+                options: [
+                    { k: "a", t: "Số lượng hai hàng hóa bằng nhau" },
+                    { k: "b", t: "Chi tiêu cho hai hàng hóa đó bằng nhau" },
+                    { k: "c", t: "Mức lợi ích hay độ thỏa dụng của các giỏ hàng hóa đó mang lại cho người tiêu dùng là bằng nhau" },
+                    { k: "d", t: "Tỷ lệ thay thế cận biên giữa các giỏ hàng hóa bằng nhau" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_11", chapter: "Chương 1",
+                question: "Câu 11. Điều nào sau đây đúng khi nói về tỷ lệ thay thế cận biên MRS:",
+                options: [
+                    { k: "a", t: "Là số lượng hàng hóa này có thêm khi giảm số lượng hàng hóa kia." },
+                    { k: "b", t: "Luôn là số âm" },
+                    { k: "c", t: "Có xu hướng giảm dần khi vận động dọc theo đường bàng quan xuống phía dưới." },
+                    { k: "d", t: "Do người tiêu dùng quyết định dựa trên sự cảm nhận về mức độ hữu ích của hai hàng hóa." },
+                    { k: "e", t: "Tất cả các đáp án trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c1_12", chapter: "Chương 1",
+                question: "Câu 12. Độ dốc của đường bàng quan thể hiện:",
+                options: [
+                    { k: "a", t: "Tỷ lệ thay thế cận biên giữa hai hàng hóa" },
+                    { k: "b", t: "Sự đánh đổi của hai sản phẩm trên thị trường về mặt số lượng" },
+                    { k: "c", t: "Khi mua thêm một đơn vị sản phẩm này thì phải giảm bớt số lượng sản phẩm kia với độ thỏa dụng (lợi ích) không đổi" },
+                    { k: "d", t: "Tỷ số giá giữa hai sản phẩm" },
+                    { k: "e", t: "(a), (b) và (c) đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c1_13", chapter: "Chương 1",
+                question: "Câu 13. Tại kết hợp (X,Y) trên đường bàng quan có MRS_XY = -3, có nghĩa là:",
+                options: [
+                    { k: "a", t: "Để tăng thêm một đơn vị X thì phải giảm bớt 3 đơn vị Y" },
+                    { k: "b", t: "Độ dốc của đường bàng quan tại kết hợp này bằng 3" },
+                    { k: "c", t: "Để tăng thêm một đơn vị Y thì phải giảm bớt 3 đơn vị X" },
+                    { k: "d", t: "(a) và (b) đúng" },
+                    { k: "e", t: "(a) và (c) đúng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c1_14", chapter: "Chương 1",
+                question: "Câu 14. Để so sánh mức độ hữu ích của các giỏ hàng khi tiêu dùng với nhau người ta sử dụng:",
+                options: [
+                    { k: "a", t: "Đường tổng chi phí" },
+                    { k: "b", t: "Đường ngân sách" },
+                    { k: "c", t: "Đường bàng quan" },
+                    { k: "d", t: "Đường tổng sản lượng" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_15", chapter: "Chương 1",
+                question: "Câu 15. Câu nào sai trong các câu sau:",
+                options: [
+                    { k: "a", t: "Tỷ lệ thay thế cận biên thể hiện sự đánh đổi giữa 2 loại hàng hóa sao cho tổng độ thỏa dụng không thay đổi" },
+                    { k: "b", t: "Các đường bàng quan luôn có độ dốc bằng tỷ số giá cả của 2 loại hàng hóa" },
+                    { k: "c", t: "Giá trị tuyệt đối của tỷ lệ thay thế cận biên giữa hai hàng hóa giảm dần nên đường bàng quan đều lồi về phía gốc tọa độ" },
+                    { k: "d", t: "Giá trị tuyệt đối của tỷ lệ thay thế cận biên giữa hai hàng hóa giảm dần nên đường bàng quan lõm về phía gốc tọa độ." },
+                    { k: "e", t: "(b) và (d) đều sai" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c1_16", chapter: "Chương 1",
+                question: "Câu 16. Đối với hai hàng hóa thay thế hoàn hảo:",
+                options: [
+                    { k: "a", t: "Đường bàng quan là đường cong dốc xuống từ trái qua phải" },
+                    { k: "b", t: "Đường bàng quan là đường thẳng dốc xuống từ trái qua phải" },
+                    { k: "c", t: "Đường bàng quan có dạng chữ L" },
+                    { k: "d", t: "Đường bàng quan là đường nằm ngang" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_17", chapter: "Chương 1",
+                question: "Câu 17. Đối với hai hàng hóa bổ sung hoàn hảo thì:",
+                options: [
+                    { k: "a", t: "Đường bàng quan là đường thẳng dốc xuống từ trái qua phải" },
+                    { k: "b", t: "Đường bàng quan có dạng chữ L" },
+                    { k: "c", t: "Tỷ lệ thay thế cận biên giữa hai hàng hóa bằng 0" },
+                    { k: "d", t: "Tỷ lệ thay thế cận biên giữa hai hàng hóa là hằng số." },
+                    { k: "e", t: "(b) và (c) đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c1_18", chapter: "Chương 1",
+                question: "Câu 18. Đường Ngân sách là đường:",
+                options: [
+                    { k: "a", t: "Tập hợp các giỏ hàng khác nhau mà người tiêu dùng có thể mua được với cùng một mức thu nhập (thu nhập không đổi) khi giá của hàng hóa là cho trước." },
+                    { k: "b", t: "Tập hợp các giỏ hàng hóa mà người tiêu dùng muốn mua khi thu nhập không đổi" },
+                    { k: "c", t: "Tập hợp các giỏ hàng hóa mà người tiêu dùng có thể mua khi giá của một sản phẩm thay đổi" },
+                    { k: "d", t: "Tập hợp các giỏ hàng hóa mà người tiêu dùng chi hết thu nhập của mình" },
+                    { k: "e", t: "(a) và (d) đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c1_19", chapter: "Chương 1",
+                question: "Câu 19. Độ dốc đường ngân sách thể hiện:",
+                options: [
+                    { k: "a", t: "Sự đánh đổi của hai sản phẩm trên thị trường về mặt giá cả" },
+                    { k: "b", t: "Sự đánh đổi của hai sản phẩm trên thị trường về mặt số lượng" },
+                    { k: "c", t: "(a) và Giá tương đối giữa hai sản phẩm (-Px/Py)" },
+                    { k: "d", t: "(b) và Giá tương đối giữa hai sản phẩm (-Px/Py)" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_20", chapter: "Chương 1",
+                question: "Câu 20. Tại kết hợp (X,Y), độ dốc của đường ngân sách là -1/2 có nghĩa:",
+                options: [
+                    { k: "a", t: "MUx/MUy = 2" },
+                    { k: "b", t: "Để mua thêm một đơn vị X thì phải giảm bớt 1/2 đơn vị Y với thu nhập không đổi." },
+                    { k: "c", t: "Px = 2Py" },
+                    { k: "d", t: "Px = 1/2Py" },
+                    { k: "e", t: "(b) và (d) đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c1_21", chapter: "Chương 1",
+                question: "Câu 21. Xét một đường ngân sách dành cho hai loại hàng hoá. Hàng X được biểu diễn trên trục hoành, hàng Y trên trục tung. Khi đường ngân sách xoay vào trong và trở nên thoải hơn, tức là khi đó:",
+                options: [
+                    { k: "a", t: "Thu nhập giảm." },
+                    { k: "b", t: "Giá hàng X tăng" },
+                    { k: "c", t: "Giá hàng Y tăng" },
+                    { k: "d", t: "Giá hàng Y giảm" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_22", chapter: "Chương 1",
+                question: "Câu 22. Một người tiêu dùng cam và táo, số lượng cam biểu diễn trên trục tung và số lượng táo biểu diễn trên trục hoành. Giả sử thu nhập của người này tăng gấp đôi, giá cam tăng gấp đôi và giá táo tăng gấp 3. Đường Ngân sách của người này sẽ:",
+                options: [
+                    { k: "a", t: "Dịch chuyển sang phải nhưng không thay đổi độ dốc" },
+                    { k: "b", t: "Dịch chuyển sang phải và thoải hơn" },
+                    { k: "c", t: "Xoay ra ngoài và trở nên dốc hơn" },
+                    { k: "d", t: "Xoay vào trong và trở nên dốc hơn" },
+                    { k: "e", t: "Không có phương án đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_23", chapter: "Chương 1",
+                question: "Câu 23. Giả sử người tiêu dùng dành hết thu nhập I để mua 2 loại hàng hóa X, Y với giá là Px, Py, vậy người tiêu dùng sẽ chọn số lượng X và Y để đạt được lợi ích tối đa khi:",
+                options: [
+                    { k: "a", t: "MUx/Px = MUy/Py" },
+                    { k: "b", t: "MUx/MUy = Px/Py" },
+                    { k: "c", t: "MRSxy = -Px/Py" },
+                    { k: "d", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_24", chapter: "Chương 1",
+                question: "Câu 24. Hiện tại bạn Nam đang sử dụng thu nhập của mình cho hai hàng và thu được MUx/Px < MUy/Py thì:",
+                options: [
+                    { k: "a", t: "Hàng X đắt hơn hàng Y." },
+                    { k: "b", t: "Để đạt tổng độ thỏa dụng tối đa thì Nam nên giảm tiêu dùng hàng X và tăng tiêu dùng hàng Y" },
+                    { k: "c", t: "Cả hàng X và Y đều là hàng thông thường." },
+                    { k: "d", t: "Nam đã đạt được đến kết hợp tiêu dùng tối ưu." }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_25", chapter: "Chương 1",
+                question: "Câu 25. Tỷ số giá giữa hai hàng hóa X và Y là 2:1. Nếu bạn đang tiêu dùng số lượng hàng hóa X và Y ở mức MUx/MUy = 1:2, Để tối đa hóa độ thỏa dụng, bạn phải:",
+                options: [
+                    { k: "a", t: "Tăng lượng X và giảm lượng Y" },
+                    { k: "b", t: "Giảm lượng X và tăng lượng Y" },
+                    { k: "c", t: "Không thay đổi quyết định tiêu dùng hiện tại" },
+                    { k: "d", t: "Tăng giá của X" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_26", chapter: "Chương 1",
+                question: "Câu 26. Nếu Minh mua 20 sản phẩm X và 10 sản phẩm Y với giá Px = 100đ/sp, Py = 200đ/sp. Độ thỏa dụng biên của chúng là MUx = 5, MUy = 10. Để đạt tổng lợi ích (tổng độ thỏa dụng) tối đa Minh nên:",
+                options: [
+                    { k: "a", t: "Giảm lượng X, tăng lượng Y" },
+                    { k: "b", t: "Tăng lượng X, giảm lượng Y" },
+                    { k: "c", t: "Giữ nguyên số lượng hai sản phẩm" },
+                    { k: "d", t: "Giữ nguyên lượng X, tăng mua lượng Y" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_27", chapter: "Chương 1",
+                question: "Câu 27. Tiếp điểm đường ngân sách và đường bàng quan cho biết:",
+                options: [
+                    { k: "a", t: "Kết hợp tối ưu của người tiêu dùng" },
+                    { k: "b", t: "Độ dốc đường bàng quan bằng 0" },
+                    { k: "c", t: "Độ dốc đường bàng quan bằng độ dốc đường ngân sách" },
+                    { k: "d", t: "(a) và (c) đều đúng" },
+                    { k: "e", t: "(a) và (b) đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_28", chapter: "Chương 1",
+                question: "Câu 28. Một người tiêu dùng đang tiêu dùng một kết hợp tối ưu giữa hàng A và B. Đối với người tiêu dùng này hàng A là hàng thông thường. Đột nhiên thu nhập của người tiêu dùng tăng lên, kết luận nào sau đây đúng:",
+                options: [
+                    { k: "a", t: "Tiêu dùng nhiều hàng A hơn" },
+                    { k: "b", t: "Tiêu dùng nhiều hàng B hơn" },
+                    { k: "c", t: "Cả hàng A và B đều được tiêu dùng nhiều hơn" },
+                    { k: "d", t: "(a) và không thể kết luận được lượng tiêu dùng hàng B" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_29", chapter: "Chương 1",
+                question: "Câu 29. Giả sử người tiêu dùng chi tiêu hết phần thu nhập của mình cho hai sản phẩm X và Y. Biết X là mặt hàng thiết yếu. Vậy khi giá X giảm mà các yếu tố khác không đổi thì lượng hàng Y mà người này mua sẽ:",
+                options: [
+                    { k: "a", t: "Giảm" },
+                    { k: "b", t: "Tăng" },
+                    { k: "c", t: "Không đổi" },
+                    { k: "d", t: "Không xác định được" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c1_30", chapter: "Chương 1",
+                question: "Câu 30. Hà tiêu dùng cả cam và táo. Khi thu nhập của Hà tăng lên, anh ta tiêu dùng nhiều hơn cả hai. Tuy nhiên lượng táo dùng thêm được mua nhiều hơn cam. Điều nào sau đây là đúng:",
+                options: [
+                    { k: "a", t: "Táo là hàng hóa thông thường và cam là hàng hóa thứ cấp" },
+                    { k: "b", t: "Táo là hàng hóa cấp thấp còn cam là hàng hóa xa xỉ" },
+                    { k: "c", t: "Cả cam và táo đều là hàng hóa thông thường" },
+                    { k: "d", t: "Cả cam và táo đều là hàng thứ cấp" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_31", chapter: "Chương 1",
+                question: "Câu 31. Sự thay đổi lượng hàng hóa tiêu dùng khi thu nhập thay đổi được gọi là:",
+                options: [
+                    { k: "a", t: "Ảnh hưởng thay thế" },
+                    { k: "b", t: "Ảnh hưởng thu nhập" },
+                    { k: "c", t: "Ảnh hưởng thông thường" },
+                    { k: "d", t: "Ảnh hưởng thứ cấp" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_32", chapter: "Chương 1",
+                question: "Câu 32. Ảnh hưởng thay thế được định nghĩa là:",
+                options: [
+                    { k: "a", t: "Sự thay đổi của tiêu dùng gây ra do việc chuyển đến điểm có MRS khác trên cùng một đường bàng quan." },
+                    { k: "b", t: "Sự thay đổi của lượng hàng hóa tiêu dùng khi giá thay đổi" },
+                    { k: "c", t: "Sự thay đổi của lượng hàng hóa tiêu dùng khi giá thay đổi nhưng lợi ích (độ thỏa dụng) không thay đổi." },
+                    { k: "d", t: "(a) và (c) đúng" },
+                    { k: "e", t: "(a) và (b) đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_33", chapter: "Chương 1",
+                question: "Câu 33. Một sự thay đổi của giá sẽ gây ra:",
+                options: [
+                    { k: "a", t: "Ảnh hưởng thay thế và ảnh hưởng thu nhập" },
+                    { k: "b", t: "Ảnh hưởng làm tăng tổng lợi ích" },
+                    { k: "c", t: "Ảnh hưởng làm giảm lượng hàng hóa tiêu dùng" },
+                    { k: "d", t: "Ảnh hưởng thay thế" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c1_34", chapter: "Chương 1",
+                question: "Câu 34. Khi giá hàng hóa tăng lên, ảnh hưởng thay thế:",
+                options: [
+                    { k: "a", t: "Luôn làm tăng lượng hàng hóa được tiêu dùng" },
+                    { k: "b", t: "Chỉ làm giảm số lượng hàng hóa bình thường" },
+                    { k: "c", t: "Chỉ làm tăng số lượng hàng hóa cấp thấp" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_35", chapter: "Chương 1",
+                question: "Câu 35. Nếu giá của một hàng hóa giảm, ảnh hưởng thay thế được minh họa bởi:",
+                options: [
+                    { k: "a", t: "Vận động tới một đường bàng quan cao hơn" },
+                    { k: "b", t: "Vận động tới một đường bàng quan thấp hơn." },
+                    { k: "c", t: "Vận động tới phần thoải hơn của đường bàng quan ban đầu" },
+                    { k: "d", t: "Vận động tới phần dốc hơn của đường bàng quan ban đầu" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_36", chapter: "Chương 1",
+                question: "Câu 36. Khi giá của hàng thứ cấp giảm thì một người tiêu dùng mua loại hàng này ít hơn. Điều này xảy ra là do hiệu ứng gì?",
+                options: [
+                    { k: "a", t: "Hiệu ứng thay thế." },
+                    { k: "b", t: "Hiệu ứng thu nhập." },
+                    { k: "c", t: "Cả (a) và (b)." }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_37", chapter: "Chương 1",
+                question: "Câu 37. Khi giá của một hàng hóa giảm xuống, số lượng hàng hóa đó được tiêu dùng giảm có nghĩa là:",
+                options: [
+                    { k: "a", t: "Ảnh hưởng thay thế là số âm" },
+                    { k: "b", t: "Ảnh hưởng thu nhập là số dương" },
+                    { k: "c", t: "Ảnh hưởng thay thế là dương, ảnh hưởng thu nhập là âm và ảnh hưởng thay thế lớn hơn ảnh hưởng thu nhập" },
+                    { k: "d", t: "Ảnh hưởng thay thế là dương, ảnh hưởng thu nhập là âm và ảnh hưởng thay thế nhỏ hơn ảnh hưởng thu nhập" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_38", chapter: "Chương 1",
+                question: "Câu 38. Khi ngô được coi là hàng thứ cấp, điều nào sau đây đúng:",
+                options: [
+                    { k: "a", t: "Ảnh hưởng thay thế là dương; khi giá tăng thì lượng tiêu dùng tăng" },
+                    { k: "b", t: "Ảnh hưởng thu nhập vận động ngược chiều với ảnh hưởng thay thế" },
+                    { k: "c", t: "Không có ảnh hưởng thu nhập; khi thu nhập tăng, lượng tiêu dùng không đổi" },
+                    { k: "d", t: "Ảnh hưởng thay thế là âm; khi giá tăng, lượng tiêu dùng tăng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c1_39", chapter: "Chương 1",
+                question: "Câu 39. Giả sử giá của khoai tây giảm và lượng khoai tây tiêu thụ cũng giảm, chúng ta sẽ kết luận:",
+                options: [
+                    { k: "a", t: "Ảnh hưởng thu nhập là âm và lấn át ảnh hưởng thay thế" },
+                    { k: "b", t: "Ảnh hưởng thu nhập là dương và lấn át ảnh hưởng thay thế" },
+                    { k: "c", t: "Ảnh hưởng thu nhập là âm và làm tăng thêm ảnh hưởng thay thế" },
+                    { k: "d", t: "Ảnh hưởng thu nhập là dương và làm tăng thêm ảnh hưởng thay thế" },
+                    { k: "e", t: "Ảnh hưởng thu nhập bằng 0 và ảnh hưởng thay thế là dương" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c1_40", chapter: "Chương 1",
+                question: "Câu 40. Nếu giá của một hàng hóa thông thường tăng, ảnh hưởng thu nhập:",
+                options: [
+                    { k: "a", t: "Sẽ làm tăng số lượng hàng hóa và ảnh hưởng thay thế làm giảm số lượng hàng hóa được tiêu dùng" },
+                    { k: "b", t: "Sẽ làm giảm số lượng hàng hóa và ảnh hưởng thay thế làm tăng số lượng hàng hóa được tiêu dùng" },
+                    { k: "c", t: "Và ảnh hưởng thay thế sẽ làm tăng số lượng hàng hóa được tiêu dùng" },
+                    { k: "d", t: "Và ảnh hưởng thay thế sẽ làm giảm số lượng hàng hóa được tiêu dùng" },
+                    { k: "e", t: "Luôn lớn hơn ảnh hưởng thay thế" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_41", chapter: "Chương 1",
+                question: "Câu 41. Hàng Giffen là phải thỏa mãn điều kiện:",
+                options: [
+                    { k: "a", t: "Là hàng thông thường" },
+                    { k: "b", t: "Là hàng thứ cấp" },
+                    { k: "c", t: "(a) và phải có hiệu ứng thay thế lấn át hiệu ứng thu nhập" },
+                    { k: "d", t: "(b) và phải có hiệu ứng thu nhập lấn át hiệu ứng thay thế" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_42", chapter: "Chương 1",
+                question: "Câu 42. Khi ảnh hưởng thu nhập và ảnh hưởng thay thế cùng dấu thì đường cầu:",
+                options: [
+                    { k: "a", t: "là đường dốc xuống" },
+                    { k: "b", t: "là đường dốc lên" },
+                    { k: "c", t: "là đường thẳng đứng" },
+                    { k: "d", t: "Không thể kết luận được" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c1_43", chapter: "Chương 1",
+                question: "Câu 43. Khi ảnh hưởng thu nhập và ảnh hưởng thay thế trái dấu thì đường cầu (chưa đủ thông tin):",
+                options: [
+                    { k: "a", t: "là đường dốc xuống" },
+                    { k: "b", t: "là đường dốc lên" },
+                    { k: "c", t: "là đường thẳng đứng" },
+                    { k: "d", t: "Cần có thêm thông tin mới kết luận được" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c1_44", chapter: "Chương 1",
+                question: "Câu 44. Khi ảnh hưởng thu nhập và ảnh hưởng thay thế trái dấu thì đường cầu:",
+                options: [
+                    { k: "a", t: "là đường dốc xuống nếu ảnh hưởng thay thế lớn hơn ảnh hưởng thu nhập" },
+                    { k: "b", t: "là đường dốc lên nếu ảnh hưởng thu nhập lớn hơn ảnh hưởng thay thế" },
+                    { k: "c", t: "(a) và (b) đều đúng" },
+                    { k: "d", t: "Không có phương án đúng trong các phương án trên" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c1_45", chapter: "Chương 1",
+                question: "Câu 45. Nếu thu nhập của người lao động (tiền lương) tăng lên, thì điều nào sau đây đúng:",
+                options: [
+                    { k: "a", t: "Hiệu ứng thay thế làm cho người lao động làm việc nhiều hơn và nghỉ ngơi ít hơn" },
+                    { k: "b", t: "Hiệu ứng thu nhập làm cho người lao động làm việc ít hơn và nghỉ ngơi nhiều hơn" },
+                    { k: "c", t: "Khi hiệu ứng thay thế lấn át hiệu ứng thu nhập thì người lao động sẽ làm việc nhiều hơn và nghỉ ngơi ít hơn" },
+                    { k: "d", t: "Khi hiệu ứng thu nhập lấn át hiệu ứng thay thế thì người lao động sẽ làm việc ít hơn và nghỉ ngơi nhiều hơn" },
+                    { k: "e", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+
+            // ================= CHƯƠNG 2 =================
+            {
+                id: "c2_1", chapter: "Chương 2",
+                question: "Câu 1. Hàm sản xuất đề cập đến:",
+                options: [
+                    { k: "a", t: "Các đầu ra với các đầu vào" },
+                    { k: "b", t: "Các đầu ra với các đầu vào biến đổi" },
+                    { k: "c", t: "Các đầu ra với các chi phí" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c2_2", chapter: "Chương 2",
+                question: "Câu 2. Trong kinh tế học, ngắn hạn là thời kỳ sản xuất trong đó:",
+                options: [
+                    { k: "a", t: "Nhỏ hơn hoặc bằng 1 năm" },
+                    { k: "b", t: "Tất cả các yếu tố đầu vào đều thay đổi" },
+                    { k: "c", t: "Tất cả các yếu tố đầu vào đều cố định" },
+                    { k: "d", t: "Có ít nhất một đầu vào cố định và ít nhất một đầu vào biến đổi" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c2_3", chapter: "Chương 2",
+                question: "Câu 3. Giả định công ty may Việt Tiến có một lượng tài sản cố định dưới hình thức máy dệt. Công ty chỉ có thể thay đổi sản lượng bằng cách thay đổi lượng lao động. Đây là ví dụ về:",
+                options: [
+                    { k: "a", t: "Các ràng buộc thị trường" },
+                    { k: "b", t: "Hiệu quả kinh tế" },
+                    { k: "c", t: "Sản xuất ngắn hạn" },
+                    { k: "d", t: "Sản xuất dài hạn" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_4", chapter: "Chương 2",
+                question: "Câu 4. Hàm sản xuất ngắn hạn của lao động mô tả:",
+                options: [
+                    { k: "a", t: "Chi phí tối thiểu để sản xuất một lượng đầu ra cho trước" },
+                    { k: "b", t: "Sản lượng đầu ra thay đổi như thế nào khi số lượng lao động thay đổi với quy mô nhà máy cố định" },
+                    { k: "c", t: "Sản lượng đầu ra thay đổi như thế nào khi quy mô nhà máy thay đổi, lượng lao động không đổi" },
+                    { k: "d", t: "Người quản lý doanh nghiệp quyết định như thế nào trong giai đoạn ngắn hạn" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c2_5", chapter: "Chương 2",
+                question: "Câu 5. Sản phẩm cận biên của lao động là:",
+                options: [
+                    { k: "a", t: "Mức thay đổi trong tổng sản lượng khi tăng một đơn vị lao động, với lượng vốn không đổi" },
+                    { k: "b", t: "Mức thay đổi trong tổng sản lượng khi tăng một đơn vị vốn, với lượng lao động không đổi" },
+                    { k: "c", t: "Mức thay đổi trong tổng sản lượng khi tăng một đơn vị cả vốn và lao động" },
+                    { k: "d", t: "Sự thay đổi trong chi phí lao động" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c2_6", chapter: "Chương 2",
+                question: "Câu 6. Quy luật năng suất cận biên giảm dần (hay hiệu suất giảm dần) nói rằng:",
+                options: [
+                    { k: "a", t: "Khi quy mô của nhà máy tăng lên, sản phẩm cận biên của nó sẽ giảm" },
+                    { k: "b", t: "Khi quy mô của nhà máy tăng lên, chi phí trung bình của nó giảm xuống" },
+                    { k: "c", t: "Khi một hãng sử dụng ngày càng nhiều một đầu vào biến đổi, với lượng các đầu vào cố định cho trước, đến một thời điểm nào đó sản phẩm cận biên của đầu vào biến đổi cuối cùng sẽ giảm xuống" },
+                    { k: "d", t: "Khi một hãng sử dụng ngày càng nhiều một đầu vào biến đổi, với lượng các đầu vào cố định cho trước, sản phẩm trung bình của đầu vào biến đổi cuối cùng sẽ giảm xuống" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_7", chapter: "Chương 2",
+                question: "Câu 7. Khi sử dụng thêm một đơn vị yếu tố sản xuất biến đổi mà tổng sản lượng giảm, có thể nói:",
+                options: [
+                    { k: "a", t: "Sản phẩm cận biên của yếu tố biến đổi đạt cực đại" },
+                    { k: "b", t: "Sản phẩm cận biên của yếu tố biến đổi bằng 0" },
+                    { k: "c", t: "Sản phẩm trung bình của yếu tố cố định đạt cực đại" },
+                    { k: "d", t: "Sản phẩm cận biên của yếu tố biến đổi âm" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c2_8", chapter: "Chương 2",
+                question: "Câu 8. Khi sản phẩm cận biên của một yếu tố biến đổi bằng 0, sản lượng sẽ:",
+                options: [
+                    { k: "a", t: "Cực tiểu" },
+                    { k: "b", t: "Cực đại" },
+                    { k: "c", t: "Bằng 0" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c2_9", chapter: "Chương 2",
+                question: "Câu 9. Tổng sản lượng chắc chắn tăng trong trường hợp nào sau đây:",
+                options: [
+                    { k: "a", t: "Tổng chi phí cố định tăng." },
+                    { k: "b", t: "Sản phẩm cận biên là một số dương" },
+                    { k: "c", t: "Sản phẩm cận biên là một số âm" },
+                    { k: "d", t: "Số lượng tư bản tăng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c2_10", chapter: "Chương 2",
+                question: "Câu 10. Khi sản phẩm cận biên của lao động nhỏ hơn sản phẩm trung bình của lao động thì:",
+                options: [
+                    { k: "a", t: "Sản phẩm cận biên của lao động đang tăng" },
+                    { k: "b", t: "Sản phẩm trung bình của lao động đang tăng" },
+                    { k: "c", t: "Đường tổng sản phẩm có độ dốc âm" },
+                    { k: "d", t: "Hãng đang gặp sản phẩm cận biên giảm dần" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c2_11", chapter: "Chương 2",
+                question: "Câu 11. Khi sản phẩm cận biên của lao động lớn hơn sản phẩm bình quân của lao động (hay đường MPL nằm phía trên đường APL) thì:",
+                options: [
+                    { k: "a", t: "Sản phẩm trung bình của lao động đang tăng (đường APL dốc lên)" },
+                    { k: "b", t: "Sản phẩm cận biên của lao động đang giảm (đường MPL dốc xuống)" },
+                    { k: "c", t: "Sản phẩm trung bình của lao động đang giảm (đường APL dốc xuống)" },
+                    { k: "d", t: "Đường tổng sản phẩm có độ dốc âm" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c2_12", chapter: "Chương 2",
+                question: "Câu 12. Khi năng suất trung bình của 1 yếu tố biến đổi bắt đầu giảm:",
+                options: [
+                    { k: "a", t: "MP của yếu tố đó nhỏ hơn AP" },
+                    { k: "b", t: "MP của yếu tố biến đổi đang tăng" },
+                    { k: "c", t: "MP của yếu tố đó lớn hơn AP" },
+                    { k: "d", t: "MP của yếu tố đó bằng với AP" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c2_13", chapter: "Chương 2",
+                question: "Câu 13. Năng suất bình quân của doanh nghiệp hiện đang là 20 sản phẩm. Nếu doanh nghiệp tuyển thêm 1 người lao động nữa có năng suất 35 sản phẩm thì:",
+                options: [
+                    { k: "a", t: "Năng suất bình quân của doanh nghiệp sẽ không thay đổi." },
+                    { k: "b", t: "Năng suất bình quân của doanh nghiệp sẽ tăng hơn so với mức cũ." },
+                    { k: "c", t: "Năng suất bình quân của doanh nghiệp sẽ giảm hơn so với mức cũ." },
+                    { k: "d", t: "Không đủ thông tin để trả lời." }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c2_14", chapter: "Chương 2",
+                question: "Câu 14. Năng suất cận biên của công nhân thứ 1,2,3 lần lượt là 6,7,8. Tổng sản phẩm của 3 công nhân là:",
+                options: [
+                    { k: "a", t: "63" },
+                    { k: "b", t: "21" },
+                    { k: "c", t: "7" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c2_15", chapter: "Chương 2",
+                question: "Câu 15. Năng suất trung bình của 2 người lao động là 20, năng suất biên của người lao động thứ 3 là 17, vậy năng suất trung bình của 3 người lao động là:",
+                options: [
+                    { k: "a", t: "12,33" },
+                    { k: "b", t: "14" },
+                    { k: "c", t: "19" },
+                    { k: "d", t: "18,5" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_16", chapter: "Chương 2",
+                question: "Câu 16. Theo quan điểm của nhà kế toán, tổng chi phí không bao gồm:",
+                options: [
+                    { k: "a", t: "Tiền lương trả cho người lao động." },
+                    { k: "b", t: "Tiền thuê nhà xưởng." },
+                    { k: "c", t: "Chi phí cơ hội của một phương án bị bỏ qua." },
+                    { k: "d", t: "Tiền mua nguyên vật liệu." }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_17", chapter: "Chương 2",
+                question: "Câu 17. Phát biểu nào sau đây là chi phí ẩn:",
+                options: [
+                    { k: "a", t: "Chủ doanh nghiệp bỏ qua cơ hội làm việc cho 1 tập đoàn nước ngoài với mức lương cao." },
+                    { k: "b", t: "Tiền lãi ngân hàng phải trả của doanh nghiệp" },
+                    { k: "c", t: "Tiền thuê văn phòng của doanh nghiệp" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c2_18", chapter: "Chương 2",
+                question: "Câu 18. Ví dụ nào là chi phí theo quan điểm của nhà kế toán trong sản xuất:",
+                options: [
+                    { k: "a", t: "Chi phí cơ hội của công nhân khi làm việc cho doanh nghiệp" },
+                    { k: "b", t: "Chủ doanh nghiệp bỏ qua cơ hội làm việc cho 1 tập đoàn khác" },
+                    { k: "c", t: "Tiền thuê mặt bằng của phân xưởng" },
+                    { k: "d", t: "Tất cả đều đúng" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_19", chapter: "Chương 2",
+                question: "Câu 19. Một doanh nghiệp sản xuất 100.000 sản phẩm trong năm và bán hết với giá 5USD/sp. Chi phí hiện của sản xuất là 350.000USD và chi phí ẩn là 100.000USD. Lợi nhuận của doanh nghiệp trong năm là:",
+                options: [
+                    { k: "a", t: "Lợi nhuận kế toán: 200.000USD; lợi nhuận kinh tế: 25.000USD" },
+                    { k: "b", t: "Lợi nhuận kế toán: 150.000USD; lợi nhuận kinh tế: 75.000USD" },
+                    { k: "c", t: "Lợi nhuận kế toán: 150.000USD; lợi nhuận kinh tế: 50.000USD" },
+                    { k: "d", t: "Lợi nhuận kế toán: 120.000USD; lợi nhuận kinh tế: 75.000USD" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_20", chapter: "Chương 2",
+                question: "Câu 20. Tỷ lệ lãi suất là 10%/năm. Bạn đầu tư 150 triệu đồng khoản tiền riêng của mình vào một công việc kinh doanh và kiếm được lợi nhuận kế toán là 40 triệu đồng sau một năm. Giả sử các yếu tố khác không đổi thì lợi nhuận kinh tế bạn thu được là:",
+                options: [
+                    { k: "a", t: "20 triệu đồng" },
+                    { k: "b", t: "25 triệu đồng" },
+                    { k: "c", t: "5 triệu đồng" },
+                    { k: "d", t: "2 triệu đồng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c2_21", chapter: "Chương 2",
+                question: "Câu 21. Cùng một số vốn đầu tư, nhà đầu tư dự kiến lợi nhuận kế toán của 3 phương án A,B,C lần lượt là 100 triệu, 50 triệu, 20 triệu, nếu phương án B được lựa chọn thì lợi nhuận kinh tế đạt được là:",
+                options: [
+                    { k: "a", t: "– 50 triệu" },
+                    { k: "b", t: "50 triệu" },
+                    { k: "c", t: "100 triệu" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c2_22", chapter: "Chương 2",
+                question: "Câu 22. Chi phí cố định là:",
+                options: [
+                    { k: "a", t: "Chi phí không đổi khi mức sản lượng thay đổi" },
+                    { k: "b", t: "Khi không sản xuất sản phẩm nào thì tổng chi phí chính là FC" },
+                    { k: "c", t: "Tất cả đều đúng" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_23", chapter: "Chương 2",
+                question: "Câu 23. Điều nào sau đây đúng khi nói về chi phí biến đổi của doanh nghiệp:",
+                options: [
+                    { k: "a", t: "Chi phí không đổi khi mức sản lượng thay đổi" },
+                    { k: "b", t: "Chi phí biến đổi là tổng giá trị thị trường của các yếu tố sản xuất" },
+                    { k: "c", t: "Khi doanh nghiệp tăng sản lượng thì tổng chi phí biến đổi tăng và ngược lại" },
+                    { k: "d", t: "Không có đáp án đúng" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_24", chapter: "Chương 2",
+                question: "Câu 24. Chi phí cận biên là (nhiều đáp án đúng):",
+                multiple: true,
+                options: [
+                    { k: "a", t: "Sự thay đổi của tổng chi phí khi sản xuất thêm một đơn vị sản phẩm" },
+                    { k: "b", t: "Sự tăng lên của tổng chi phí chia cho sự tăng lên của lao động, với lượng vốn không đổi" },
+                    { k: "c", t: "Sự tăng lên của tổng chi phí chia cho sự gia tăng của sản lượng" },
+                    { k: "d", t: "Tổng chi phí biến đổi trừ tổng chi phí cố định" }
+                ],
+                correct: ["a", "c"]
+            },
+            {
+                id: "c2_25", chapter: "Chương 2",
+                question: "Câu 25. Nếu tổng chi phí của việc sản xuất 10 đơn vị sản phẩm là 100 đơn vị tiền tệ, và chi phí cận biên của đơn vị sản phẩm thứ 11 là 21 đơn vị tiền tệ thì điều nào sau đây là đúng:",
+                options: [
+                    { k: "a", t: "Tổng chi phí biến đổi của 11 đơn vị sản phẩm là 121 đơn vị tiền tệ" },
+                    { k: "b", t: "Tổng chi phí cố định là 79 đơn vị tiền tệ" },
+                    { k: "c", t: "Chi phí biến đổi bình quân của 10 đơn vị sản phẩm là 10 đơn vị tiền tệ" },
+                    { k: "d", t: "Tổng chi phí bình quân của 11 đơn vị sản phẩm là 11 đơn vị tiền tệ" },
+                    { k: "e", t: "Tổng chi phí bình quân của 12 đơn vị sản phẩm là 12 đơn vị tiền tệ" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c2_26", chapter: "Chương 2",
+                question: "Câu 26. Tổng chi phí của 10 đơn vị sản phẩm là 100 đơn vị tiền tệ, chi phí cố định của doanh nghiệp là 40 đơn vị tiền tệ. Nếu chi phí tăng thêm để sản xuất thêm sản phẩm thứ 11 là 12 đơn vị tiền tệ, ta có thể nói:",
+                options: [
+                    { k: "a", t: "AC của 11 sản phẩm là 12 đơn vị tiền tệ" },
+                    { k: "b", t: "VC của 11 sản phẩm là 112 đơn vị tiền tệ" },
+                    { k: "c", t: "VC của 11 sản phẩm là 72 đơn vị tiền tệ" },
+                    { k: "d", t: "TC của 11 sản phẩm là 110 đơn vị tiền tệ" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_27", chapter: "Chương 2",
+                question: "Câu 27. AC bằng 6 khi sản xuất 100 sản phẩm, MC không đổi và luôn bằng 2. Vậy TC để sản xuất 70 sản phẩm là:",
+                options: [
+                    { k: "a", t: "460" },
+                    { k: "b", t: "140" },
+                    { k: "c", t: "540" },
+                    { k: "d", t: "450" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c2_28", chapter: "Chương 2",
+                question: "Câu 28. Khoảng cách theo chiều thẳng đứng giữa TC và VC là:",
+                options: [
+                    { k: "a", t: "AFC" },
+                    { k: "b", t: "FC" },
+                    { k: "c", t: "MC" },
+                    { k: "d", t: "AC" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c2_29", chapter: "Chương 2",
+                question: "Câu 29. Đường AFC là đường dốc xuống và ngày càng tiến sát trục sản lượng vì:",
+                options: [
+                    { k: "a", t: "Khi sản lượng càng tăng thì AFC càng giảm" },
+                    { k: "b", t: "Khi sản lượng càng tăng thì AFC càng tăng" },
+                    { k: "c", t: "AFC chịu tác động của quy luật sản phẩm cận biên giảm dần" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c2_30", chapter: "Chương 2",
+                question: "Câu 30. Chi phí nào trong các chi phí dưới đây KHÔNG có dạng hình chữ U:",
+                options: [
+                    { k: "a", t: "ATC" },
+                    { k: "b", t: "AFC" },
+                    { k: "c", t: "AVC" },
+                    { k: "d", t: "MC" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c2_31", chapter: "Chương 2",
+                question: "Câu 31. Nếu AC đang giảm, khi đó MC phải:",
+                options: [
+                    { k: "a", t: "Nhỏ hơn AC" },
+                    { k: "b", t: "Lớn hơn AC" },
+                    { k: "c", t: "Bằng AC" },
+                    { k: "d", t: "Không có đáp án đúng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c2_32", chapter: "Chương 2",
+                question: "Câu 32. Nếu đường MC nằm phía trên đường AVC thì khi sản lượng tăng lên điều nào dưới đây là đúng:",
+                options: [
+                    { k: "a", t: "AC không đổi" },
+                    { k: "b", t: "AVC giảm xuống" },
+                    { k: "c", t: "AFC tăng lên" },
+                    { k: "d", t: "AVC tăng lên" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c2_33", chapter: "Chương 2",
+                question: "Câu 33. Chi phí cận biên MC cắt:",
+                options: [
+                    { k: "a", t: "AC, AVC và AFC tại điểm cực tiểu của chúng" },
+                    { k: "b", t: "ATC, AFC tại điểm cực tiểu của chúng" },
+                    { k: "c", t: "AVC, AFC tại điểm cực tiểu của chúng" },
+                    { k: "d", t: "AC, AVC tại điểm cực tiểu của chúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c2_34", chapter: "Chương 2",
+                question: "Câu 34. Trong các đẳng thức dưới đây, đẳng thức nào đúng với mức sản lượng tại đó chi phí trung bình AC đạt giá trị cực tiểu:",
+                options: [
+                    { k: "a", t: "AVC = FC" },
+                    { k: "b", t: "P = AVC" },
+                    { k: "c", t: "MC = AC" },
+                    { k: "d", t: "MC = AVC" }
+                ],
+                correct: ["c"]
+            },
+
+            // ================= CHƯƠNG 3 =================
+            {
+                id: "c3_1", chapter: "Chương 3",
+                question: "Câu 1. Điều nào sau đây là đúng trong dài hạn đối với doanh nghiệp:",
+                options: [
+                    { k: "a", t: "Không tồn tại chi phí cố định" },
+                    { k: "b", t: "Tất cả các yếu tố đầu vào đều biến đổi" },
+                    { k: "c", t: "Quy mô sản xuất của doanh nghiệp thay đổi." },
+                    { k: "d", t: "Tất cả đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_2", chapter: "Chương 3",
+                question: "Câu 2. Một doanh nghiệp đang sử dụng 3 yếu tố đầu vào là lao động (L), tư bản (K) và tài nguyên (N). Doanh nghiệp này được cho là đã thay đổi được quy mô sản xuất khi:",
+                options: [
+                    { k: "a", t: "Thay đổi được L." },
+                    { k: "b", t: "Thay đổi được L, K và N." },
+                    { k: "c", t: "Thay đổi được L và K." },
+                    { k: "d", t: "Thay đổi được K và N." }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_3", chapter: "Chương 3",
+                question: "Câu 3. Tính kinh tế không đổi theo quy mô có nghĩa là khi sản lượng tăng lên thì:",
+                options: [
+                    { k: "a", t: "Tổng sản phẩm không đổi" },
+                    { k: "b", t: "Chi phí trung bình dài hạn không đổi" },
+                    { k: "c", t: "Chi phí trung bình dài hạn tăng" },
+                    { k: "d", t: "Chi phí trung bình dài hạn giảm" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_4", chapter: "Chương 3",
+                question: "Câu 4. Hãng có tính kinh tế theo quy mô có nghĩa là một sự gia tăng trong sản xuất (sản lượng tăng lên) dẫn đến:",
+                options: [
+                    { k: "a", t: "Hiệu suất giảm dần" },
+                    { k: "b", t: "Chi phí trung bình dài hạn không đổi" },
+                    { k: "c", t: "Sự tăng lên trong chi phí trung bình dài hạn" },
+                    { k: "d", t: "Sự giảm xuống của chi phí trung bình dài hạn" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_5", chapter: "Chương 3",
+                question: "Câu 5. Một doanh nghiệp đang có tính phi kinh tế theo quy mô tức là khi đó trong dài hạn:",
+                options: [
+                    { k: "a", t: "MC > AC" },
+                    { k: "b", t: "MC < AC" },
+                    { k: "c", t: "MC = AC" },
+                    { k: "d", t: "AC_min" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_6", chapter: "Chương 3",
+                question: "Câu 6. Một doanh nghiệp đang có tính kinh tế theo quy mô thì độ co giãn của chi phí theo sản lượng Ec sẽ:",
+                options: [
+                    { k: "a", t: "Bằng 1" },
+                    { k: "b", t: "Nhỏ hơn 1" },
+                    { k: "c", t: "Lớn hơn 1" },
+                    { k: "d", t: "Không có đáp án đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_7", chapter: "Chương 3",
+                question: "Câu 7. Đường chi phí trung bình dài hạn LAC có dạng hình chữ U do:",
+                options: [
+                    { k: "a", t: "Năng suất tăng dần theo quy mô, sau đó giảm dần theo quy mô" },
+                    { k: "b", t: "Năng suất giảm dần theo quy mô, sau đó tăng dần theo quy mô" },
+                    { k: "c", t: "Năng suất trung bình tăng dần" },
+                    { k: "d", t: "Lợi thế kinh tế của sản xuất quy mô lớn" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_8", chapter: "Chương 3",
+                question: "Câu 8. Phi hiệu quả đổi theo quy mô:",
+                options: [
+                    { k: "a", t: "Làm cho đường chi phí trung bình dài hạn dốc lên" },
+                    { k: "b", t: "Làm cho đường chi phí trung bình dài hạn dốc xuống" },
+                    { k: "c", t: "Làm cho đường chi phí trung bình dài hạn nằm ngang" },
+                    { k: "d", t: "Làm cho đường chi phí trung bình dài hạn có hình chữ U" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_9", chapter: "Chương 3",
+                question: "Câu 9. Quá trình sản xuất có hiệu quả không đổi theo quy mô thì:",
+                options: [
+                    { k: "a", t: "Đường LAC là đường nằm ngang và nằm dưới đường LMC" },
+                    { k: "b", t: "Đường LAC là đường dốc lên và nằm trên đường LMC" },
+                    { k: "c", t: "Đường LAC là đường nằm ngang và trùng với đường LMC" },
+                    { k: "d", t: "Đường LAC là đường dốc xuống và trùng với đường LMC" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_10", chapter: "Chương 3",
+                question: "Câu 10. Nếu tổng chi phí của việc sản xuất 10 đơn vị sản phẩm là 100 đơn vị tiền tệ, và chi phí cận biên của đơn vị sản phẩm thứ 11 là 8 đơn vị tiền tệ, thì doanh nghiệp này đang có tính:",
+                options: [
+                    { k: "a", t: "Kinh tế theo quy mô." },
+                    { k: "b", t: "Phi kinh tế theo quy mô." },
+                    { k: "c", t: "Kinh tế không đổi theo quy mô." },
+                    { k: "d", t: "Không đủ điều kiện để xác định." }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_11", chapter: "Chương 3",
+                question: "Câu 11. Giả định một nhà máy sản xuất kẹo có thể tăng gấp 3 sản lượng nhờ tăng gấp đôi các yếu tố sản xuất. Đây là ví dụ về:",
+                options: [
+                    { k: "a", t: "Hiệu quả không đổi theo quy mô" },
+                    { k: "b", t: "Hiệu quả tăng dần theo quy mô" },
+                    { k: "c", t: "Hiệu quả giảm dần theo quy mô" },
+                    { k: "d", t: "Không có đáp án đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_12", chapter: "Chương 3",
+                question: "Câu 12. Khi hãng tăng lượng đầu vào từ (2K,2L) lên (4K,4L) thì sản lượng đầu ra tăng từ 20 lên 45. Hàm sản xuất của hãng cho biết:",
+                options: [
+                    { k: "a", t: "Hiệu quả tăng dần theo quy mô (hiệu quả theo quy mô)" },
+                    { k: "b", t: "Hiệu quả giảm dần theo quy mô (phi hiệu quả theo quy mô)" },
+                    { k: "c", t: "Hiệu quả không đổi theo quy mô" },
+                    { k: "d", t: "Không có đáp án đúng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_13", chapter: "Chương 3",
+                question: "Câu 13. Nếu tất cả các yếu tố đầu vào tăng 10% và sản lượng đầu ra tăng nhỏ hơn 10%. Đây phải là trường hợp:",
+                options: [
+                    { k: "a", t: "Tổng chi phí bình quân tăng" },
+                    { k: "b", t: "Tính kinh tế không đổi theo quy mô" },
+                    { k: "c", t: "Tính kinh tế theo quy mô" },
+                    { k: "d", t: "Phi kinh tế theo quy mô" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_14", chapter: "Chương 3",
+                question: "Câu 14. Trong các hàm sản xuất sau đây hàm sản xuất nào thể hiện tình trạng hiệu quả theo quy mô:",
+                options: [
+                    { k: "a", t: "Q = 4K^(1/2)L^(1/2)" },
+                    { k: "b", t: "Q = aK^2 + bL^2" },
+                    { k: "c", t: "Q = K^0,4 L^0,6" },
+                    { k: "d", t: "Q = 2K + 3L" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_15", chapter: "Chương 3",
+                question: "Câu 15. Hàm sản xuất của doanh nghiệp có dạng Q = √(L + 5K). Trong dài hạn, nếu chủ doanh nghiệp sử dụng các yếu tố đầu vào gấp đôi thì sản lượng Q sẽ:",
+                options: [
+                    { k: "a", t: "Tăng lên đúng 2 lần" },
+                    { k: "b", t: "Tăng lên ít hơn 2 lần" },
+                    { k: "c", t: "Tăng lên nhiều hơn 2 lần" },
+                    { k: "d", t: "Chưa đủ thông tin để kết luận" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_16", chapter: "Chương 3",
+                question: "Câu 16. Cho hàm sản xuất Q = K^(1/2) L^(1/2). Đây là hàm sản xuất có:",
+                options: [
+                    { k: "a", t: "Hiệu quả theo quy mô" },
+                    { k: "b", t: "Hiệu quả giảm dần theo quy mô" },
+                    { k: "c", t: "Hiệu quả không đổi theo quy mô" },
+                    { k: "d", t: "Không thể xác định được" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_17", chapter: "Chương 3",
+                question: "Câu 17. Doanh thu biên là:",
+                options: [
+                    { k: "a", t: "Tổng doanh thu tăng thêm khi sản xuất và bán ra thêm một đơn vị sản phẩm" },
+                    { k: "b", t: "Sự gia tăng của tổng doanh thu chia cho sự gia tăng của sản lượng" },
+                    { k: "c", t: "Sự tăng lên của tổng doanh thu chia cho tổng sản lượng" },
+                    { k: "d", t: "(a) và (b) đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_18", chapter: "Chương 3",
+                question: "Câu 18. Điều nào sau đây đúng khi nói về lợi nhuận kinh tế:",
+                options: [
+                    { k: "a", t: "Lợi nhuận kinh tế lớn hơn lợi nhuận kế toán" },
+                    { k: "b", t: "Lợi nhuận kinh tế nhỏ hơn lợi nhuận kế toán" },
+                    { k: "c", t: "(a) và có lợi nhuận kinh tế chắc chắn có lợi nhuận kế toán" },
+                    { k: "d", t: "(b) và có lợi nhuận kế toán chắc chắn có lợi nhuận kinh tế" },
+                    { k: "e", t: "(b) và có lợi nhuận kinh tế chắc chắn có lợi nhuận kế toán" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c3_19", chapter: "Chương 3",
+                question: "Câu 19. Điều nào dưới đây đúng với cả độc quyền bán, cạnh tranh độc quyền và cạnh tranh hoàn hảo:",
+                options: [
+                    { k: "a", t: "Sản phẩm đồng nhất" },
+                    { k: "b", t: "Lợi nhuận kinh tế bằng 0 trong dài hạn" },
+                    { k: "c", t: "Tối đa hóa lợi nhuận tại mức sản lượng có MR = MC" },
+                    { k: "d", t: "Dễ dàng gia nhập và rút khỏi thị trường" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_20", chapter: "Chương 3",
+                question: "Câu 20. Khi một doanh nghiệp đạt đến mức sản lượng mà tại đó lợi nhuận cận biên bằng 0 thì doanh nghiệp này đang có:",
+                options: [
+                    { k: "a", t: "Tổng doanh thu đạt giá trị lớn nhất." },
+                    { k: "b", t: "Tổng chi phí đạt giá trị nhỏ nhất." },
+                    { k: "c", t: "Tổng lợi nhuận đạt giá trị lớn nhất." },
+                    { k: "d", t: "Tất cả các đáp án đều đúng" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_21", chapter: "Chương 3",
+                question: "Câu 21. Doanh nghiệp đang sản xuất ở mức sản lượng có MR > MC thì mức sản lượng này:",
+                options: [
+                    { k: "a", t: "Lớn hơn mức sản lượng tối đa lợi nhuận." },
+                    { k: "b", t: "Chính là mức sản lượng tối đa lợi nhuận." },
+                    { k: "c", t: "Nhỏ hơn mức sản lượng tối đa lợi nhuận." },
+                    { k: "d", t: "Không đủ thông tin để kết luận." }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_22", chapter: "Chương 3",
+                question: "Câu 22. Doanh nghiệp đang sản xuất ở mức sản lượng có doanh thu biên lớn hơn chi phí biên (hay lợi nhuận biên là một số dương). Để tối đa hóa lợi nhuận, doanh nghiệp nên:",
+                options: [
+                    { k: "a", t: "Tăng sản lượng" },
+                    { k: "b", t: "Giảm sản lượng" },
+                    { k: "c", t: "Không thay đổi sản lượng" },
+                    { k: "d", t: "Các đáp án đều đúng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_23", chapter: "Chương 3",
+                question: "Câu 23. Đối với doanh nghiệp, khi tăng sản lượng tổng lợi nhuận bị giảm, cho biết:",
+                options: [
+                    { k: "a", t: "Doanh thu biên lớn hơn chi phí biên" },
+                    { k: "b", t: "Doanh thu biên nhỏ hơn chi phí biên" },
+                    { k: "c", t: "Doanh thu biên bằng chi phí biên" },
+                    { k: "d", t: "Các đáp án đều sai" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_24", chapter: "Chương 3",
+                question: "Câu 24. Một doanh nghiệp đang sản xuất ở mức sản lượng có MR < MC (hay lợi nhuận biên là một số âm), để tăng lợi nhuận DN này nên:",
+                options: [
+                    { k: "a", t: "Tăng sản lượng" },
+                    { k: "b", t: "Giảm sản lượng" },
+                    { k: "c", t: "Không thay đổi sản lượng" },
+                    { k: "d", t: "Các đáp án đều đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_25", chapter: "Chương 3",
+                question: "Câu 25. Trong các công thức sau đây, hãy chọn các công thức đúng (nhiều đáp án đúng):",
+                multiple: true,
+                options: [
+                    { k: "a", t: "Lợi nhuận kế toán = doanh thu – chi phí kế toán" },
+                    { k: "b", t: "Lợi nhuận kế toán = Doanh thu – chi phí hiện" },
+                    { k: "c", t: "Lợi nhuận kế toán = doanh thu – chi phí Ẩn" },
+                    { k: "d", t: "Lợi nhuận kinh tế = doanh thu – (chi phí hiện + chi phí Ẩn)" },
+                    { k: "e", t: "Lợi nhuận kinh tế = doanh thu – chi phí Ẩn" },
+                    { k: "f", t: "Lợi nhuận kinh tế = lợi nhuận kế toán – Chi phí Ẩn" },
+                    { k: "g", t: "Chi phí kinh tế = chi phí hiện + chi phí Ẩn" }
+                ],
+                correct: ["a", "b", "d", "f", "g"]
+            },
+            {
+                id: "c3_26", chapter: "Chương 3",
+                question: "Câu 1 (CTHH). Điều nào dưới đây không phải là đặc điểm của thị trường cạnh tranh hoàn hảo:",
+                options: [
+                    { k: "a", t: "Rất nhiều hãng, mỗi hãng bán một phần rất nhỏ" },
+                    { k: "b", t: "Đường cầu hoàn toàn co giãn đối với mỗi hãng" },
+                    { k: "c", t: "Sản phẩm khác nhau và có những cản trở đáng kế đối với việc gia nhập ngành" },
+                    { k: "d", t: "Đường cầu thị trường dốc xuống" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_27", chapter: "Chương 3",
+                question: "Câu 2 (CTHH). Cạnh tranh hoàn hảo xảy ra trong một thị trường có nhiều hãng, các hãng bán:",
+                options: [
+                    { k: "a", t: "Sản phẩm duy nhất" },
+                    { k: "b", t: "Sản phẩm sử dụng nhiều vốn" },
+                    { k: "c", t: "Sản phẩm tương tự nhau" },
+                    { k: "d", t: "Sản phẩm giống hệt nhau" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_28", chapter: "Chương 3",
+                question: "Câu 3 (CTHH). Trong thị trường cạnh tranh hoàn hảo, doanh nghiệp là người:",
+                options: [
+                    { k: "a", t: "Quyết định giá thị trường" },
+                    { k: "b", t: "Chấp nhận giá thị trường" },
+                    { k: "c", t: "Chi phối giá thị trường thông qua quy mô sản phẩm cung cấp cho thị trường" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_29", chapter: "Chương 3",
+                question: "Câu 4 (CTHH). Nếu một hãng đối diện với đường cầu hoàn toàn co giãn đối với sản phẩm của nó (đường cầu là đường nằm ngang) thì:",
+                options: [
+                    { k: "a", t: "Hãng không phải là người chấp nhận giá" },
+                    { k: "b", t: "Doanh thu cận biên bằng với giá sản phẩm" },
+                    { k: "c", t: "Hãng sẽ giảm giá để bán được nhiều hơn" },
+                    { k: "d", t: "Hãng sẽ tăng giá để tăng tổng doanh thu" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_30", chapter: "Chương 3",
+                question: "Câu 5 (CTHH). Một DN cạnh tranh hoàn hảo không có khả năng tác động đến giá đối mặt với một:",
+                options: [
+                    { k: "a", t: "Đường doanh thu trung bình dốc xuống" },
+                    { k: "b", t: "Đường doanh thu cận biên dốc xuống" },
+                    { k: "c", t: "Đường cầu hoàn toàn co giãn" },
+                    { k: "d", t: "Đường cầu nằm ngang" },
+                    { k: "e", t: "(c) và (d) đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c3_31", chapter: "Chương 3",
+                question: "Câu 6 (CTHH). Một hãng cạnh tranh hoàn hảo chấp nhận giá là hãng:",
+                options: [
+                    { k: "a", t: "Phải chấp nhận giá đưa ra bởi một nhà độc quyền" },
+                    { k: "b", t: "Không thể tác động đến giá sản phẩm của hãng" },
+                    { k: "c", t: "Phải giảm giá nếu muốn bán nhiều hơn" },
+                    { k: "d", t: "Có thể tăng giá nếu giảm sản lượng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_32", chapter: "Chương 3",
+                question: "Câu 7 (CTHH). Điều nào sau đây đúng với 1 doanh nghiệp trong thị trường cạnh tranh hoàn hảo:",
+                options: [
+                    { k: "a", t: "P = MC = MR = AR tại mọi mức sản lượng" },
+                    { k: "b", t: "Một hãng cạnh tranh sẽ kiếm được lợi nhuận kinh tế khi MR > AC" },
+                    { k: "c", t: "Doanh nghiệp cạnh tranh có đường cung chính là một phần đường MC" },
+                    { k: "d", t: "Tất cả câu trên đều đúng" },
+                    { k: "e", t: "(b) và (c) đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c3_33", chapter: "Chương 3",
+                question: "Câu 8 (CTHH). Khi doanh nghiệp cạnh tranh hoàn hảo tăng sản lượng bán ra thì tổng doanh thu sẽ:",
+                options: [
+                    { k: "a", t: "Tăng" },
+                    { k: "b", t: "Giảm" },
+                    { k: "c", t: "Không thay đổi" },
+                    { k: "d", t: "Có thể xảy ra một trong ba trường hợp trên" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_34", chapter: "Chương 3",
+                question: "Câu 9 (CTHH). Đường cầu của doanh nghiệp cạnh tranh hoàn hảo có đặc điểm:",
+                options: [
+                    { k: "a", t: "Là đường nằm ngang tại giá thị trường" },
+                    { k: "b", t: "Là đường dốc xuống từ trái qua phải" },
+                    { k: "c", t: "(a) và đồng thời là đường doanh thu biên, doanh thu trung bình" },
+                    { k: "d", t: "(b) và đồng thời là đường doanh thu biên, doanh thu trung bình" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_35", chapter: "Chương 3",
+                question: "Câu 10 (CTHH). Đường cầu của doanh nghiệp cạnh tranh hoàn hảo là đường nằm ngang tại mức giá thị trường, bởi vì:",
+                options: [
+                    { k: "a", t: "DN có thể bán bất kỳ sản lượng nào tại mức giá thị trường." },
+                    { k: "b", t: "DN không có sức mạnh thị trường" },
+                    { k: "c", t: "DN là người chấp nhận giá bán của thị trường" },
+                    { k: "d", t: "Tất cả các đáp án trên đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_36", chapter: "Chương 3",
+                question: "Câu 11 (CTHH). Đối với doanh nghiệp cạnh tranh, khi sản lượng thay đổi 1 đơn vị thì tổng doanh thu thay đổi một lượng bằng:",
+                options: [
+                    { k: "a", t: "TR cũng thay đổi 1 đơn vị" },
+                    { k: "b", t: "Giá bán" },
+                    { k: "c", t: "Gấp đôi giá bán" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_37", chapter: "Chương 3",
+                question: "Câu 12 (CTHH). Để tối đa hóa lợi nhuận, doanh nghiệp cạnh tranh hoàn hảo chọn mức sản lượng tại đó:",
+                options: [
+                    { k: "a", t: "Doanh thu biên bằng chi phí biên" },
+                    { k: "b", t: "Chi phí biên bằng giá thị trường" },
+                    { k: "c", t: "Cả a và b đều đúng" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_38", chapter: "Chương 3",
+                question: "Câu 13 (CTHH). Trong điều kiện nào dưới đây, một hãng cạnh tranh hoàn hảo sẽ kiếm được lợi nhuận kinh tế:",
+                options: [
+                    { k: "a", t: "MR > MC" },
+                    { k: "b", t: "P > ATC" },
+                    { k: "c", t: "MR > AC" },
+                    { k: "d", t: "P > MC" },
+                    { k: "e", t: "(b) và (c) đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c3_39", chapter: "Chương 3",
+                question: "Câu 14 (CTHH). Nếu một hãng cạnh tranh hoàn hảo đang thu được lợi nhuận, khi đó hãng đang sản xuất tại mức sản lượng sao cho:",
+                options: [
+                    { k: "a", t: "Chi phí cận biên lớn hơn tổng chi phí trung bình" },
+                    { k: "b", t: "Giá lớn hơn doanh thu biên" },
+                    { k: "c", t: "Chi phí biên lớn hơn doanh thu biên" },
+                    { k: "d", t: "Giá lớn hơn chi phí cận biên" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_40", chapter: "Chương 3",
+                question: "Câu 15 (CTHH). Khi giá bằng chi phí trung bình, doanh nghiệp đang ở tình trạng:",
+                options: [
+                    { k: "a", t: "Lợi nhuận > 0" },
+                    { k: "b", t: "Lợi nhuận < 0" },
+                    { k: "c", t: "Lợi nhuận = 0" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_41", chapter: "Chương 3",
+                question: "Câu 16 (CTHH). Nếu giá lớn hơn chi phí biến đổi trung bình, 1 doanh nghiệp cạnh tranh thực hiện tối đa hóa lợi nhuận bằng cách sản xuất mức sản lượng, mà tại đó:",
+                options: [
+                    { k: "a", t: "MR = MC" },
+                    { k: "b", t: "MC = AR" },
+                    { k: "c", t: "Cả a và b đều đúng" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_42", chapter: "Chương 3",
+                question: "Câu 17 (CTHH). Nếu giá nhỏ hơn chi phí biến đổi trung bình, 1 doanh nghiệp cạnh tranh thực hiện tối đa hóa lợi nhuận bằng cách sản xuất mức sản lượng, mà tại đó:",
+                options: [
+                    { k: "a", t: "MR = MC" },
+                    { k: "b", t: "MC = AR" },
+                    { k: "c", t: "Cả a và b đều đúng" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_43", chapter: "Chương 3",
+                question: "Câu 18 (CTHH). Điều nào dưới đây không phải là một trong những quyết định mà một hãng cạnh tranh hoàn hảo phải đưa ra:",
+                options: [
+                    { k: "a", t: "Nên ở lại hay rời bỏ ngành" },
+                    { k: "b", t: "Nếu quyết định sản xuất thì sản xuất bao nhiêu" },
+                    { k: "c", t: "Nên đặt giá nào cho sản phẩm" },
+                    { k: "d", t: "Nên sản xuất hay ngừng sản xuất tạm thời" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_44", chapter: "Chương 3",
+                question: "Câu 19 (CTHH). Một hãng cạnh tranh hoàn hảo quyết định sản lượng tối ưu khi:",
+                options: [
+                    { k: "a", t: "Chi phí cận biên bằng giá bán và giá bán lớn hơn chi phí biến đổi bình quân tối thiểu" },
+                    { k: "b", t: "Tổng chi phí bình quân tối thiểu" },
+                    { k: "c", t: "Chi phí biến đổi bình quân tối thiểu" },
+                    { k: "d", t: "Chi phí cận biên bằng giá và giá lớn hơn chi phí cố định bình quân tối thiểu" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_45", chapter: "Chương 3",
+                question: "Câu 20 (CTHH). Nếu doanh thu biên của một hãng cạnh tranh hoàn hảo nhỏ hơn chi phí cận biên (nhỏ hơn giá bán) thì DN:",
+                options: [
+                    { k: "a", t: "Đang thu được lợi nhuận kinh tế" },
+                    { k: "b", t: "Nên tăng sản lượng để tăng lợi nhuận" },
+                    { k: "c", t: "Nên giảm sản lượng để tăng lợi nhuận" },
+                    { k: "d", t: "Đang bị thua lỗ" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_46", chapter: "Chương 3",
+                question: "Câu 21 (CTHH). Nếu giá bán của một hãng cạnh tranh hoàn hảo lớn hơn chi phí biên, để tối đa hóa lợi nhuận doanh nghiệp nên:",
+                options: [
+                    { k: "a", t: "Nên giảm sản lượng" },
+                    { k: "b", t: "Nên tăng sản lượng" },
+                    { k: "c", t: "Nên đóng cửa sản xuất" },
+                    { k: "d", t: "Tất cả đều đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_47", chapter: "Chương 3",
+                question: "Câu 22 (CTHH). Đường cung ngắn hạn của doanh nghiệp cạnh tranh là:",
+                options: [
+                    { k: "a", t: "Doanh nghiệp trong thị trường này không có đường cung" },
+                    { k: "b", t: "Phần đường MC từ AVC_min trở lên" },
+                    { k: "c", t: "Là nhánh bên phải của đường MC" },
+                    { k: "d", t: "Phần đường MC từ AC_min trở lên" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_48", chapter: "Chương 3",
+                question: "Câu 23 (CTHH). Đường cung dài hạn của doanh nghiệp cạnh tranh là:",
+                options: [
+                    { k: "a", t: "Phần đường MC từ AC_min trở lên" },
+                    { k: "b", t: "Doanh nghiệp trong thị trường này không có đường cung" },
+                    { k: "c", t: "Là nhánh bên phải của đường MC" },
+                    { k: "d", t: "Phần đường MC từ AVC_min trở lên" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_49", chapter: "Chương 3",
+                question: "Câu 24 (CTHH). Nếu một hãng cạnh tranh đang sản xuất một mức sản lượng tại đó giá bằng tổng chi phí trung bình, thì hãng:",
+                options: [
+                    { k: "a", t: "Nên đóng cửa sản xuất" },
+                    { k: "b", t: "Đang trong tình trạng hòa vốn" },
+                    { k: "c", t: "Vẫn thu được lợi nhuận kinh tế dương" },
+                    { k: "d", t: "Lợi nhuận kinh tế bằng 0" },
+                    { k: "e", t: "(b) và (d)" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c3_50", chapter: "Chương 3",
+                question: "Câu 25 (CTHH). Nếu một hãng cạnh tranh hoàn hảo trong ngắn hạn có thể bù đắp được chi phí biến đổi và một phần chi phí cố định thì nó đang hoạt động tại phần đường chi phí cận biên mà:",
+                options: [
+                    { k: "a", t: "Nằm dưới điểm hòa vốn" },
+                    { k: "b", t: "Nằm giữa điểm đóng cửa và điểm hòa vốn" },
+                    { k: "c", t: "Nằm trên điểm hòa vốn" },
+                    { k: "d", t: "Nằm trên điểm đóng cửa" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_51", chapter: "Chương 3",
+                question: "Câu 26 (CTHH). Một hãng cạnh tranh nên đóng cửa sản xuất nếu giá:",
+                options: [
+                    { k: "a", t: "Nhỏ hơn chi phí biến đổi trung bình tối thiểu" },
+                    { k: "b", t: "Lớn hơn chi phí biến đổi trung bình tối thiểu" },
+                    { k: "c", t: "Nhỏ hơn doanh thu trung bình tối thiểu" },
+                    { k: "d", t: "Lớn hơn chi phí cố định trung bình tối thiểu" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_52", chapter: "Chương 3",
+                question: "Câu 27 (CTHH). Một hãng cạnh tranh sẽ đóng cửa tạm thời nếu tổng doanh thu không bù đắp được:",
+                options: [
+                    { k: "a", t: "Chi phí biến đổi" },
+                    { k: "b", t: "Chi phí sản xuất" },
+                    { k: "c", t: "Chi phí cố định" },
+                    { k: "d", t: "Chi phí cố định cộng chi phí biến đổi" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_53", chapter: "Chương 3",
+                question: "Câu 28 (CTHH). Một hãng đóng cửa không sản xuất đơn vị sản phẩm nào sẽ chịu thua lỗ bằng:",
+                options: [
+                    { k: "a", t: "Chi phí cận biên" },
+                    { k: "b", t: "Chi phí trung bình" },
+                    { k: "c", t: "Chi phí biến đổi" },
+                    { k: "d", t: "Chi phí cố định" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_54", chapter: "Chương 3",
+                question: "Câu 29 (CTHH). Thua lỗ lớn nhất một hãng cạnh tranh hoàn hảo có thể chịu trong ngắn hạn là:",
+                options: [
+                    { k: "a", t: "Tổng chi phí biến đổi của hãng" },
+                    { k: "b", t: "Tổng chi phí cố định của hãng" },
+                    { k: "c", t: "Bằng 0" },
+                    { k: "d", t: "Tổng chi phí của hãng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_55", chapter: "Chương 3",
+                question: "Câu 30 (CTHH). Điểm đóng cửa sản xuất xảy ra ở điểm:",
+                options: [
+                    { k: "a", t: "Tổng chi phí tối thiểu" },
+                    { k: "b", t: "Chi phí cận biên tối thiểu" },
+                    { k: "c", t: "Chi phí cố định trung bình tối thiểu" },
+                    { k: "d", t: "Chi phí biến đổi trung bình tối thiểu" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_56", chapter: "Chương 3",
+                question: "Câu 31 (CTHH). Điểm hòa vốn xảy ra ở mức sản lượng tại đó:",
+                options: [
+                    { k: "a", t: "Một hãng chịu thua lỗ" },
+                    { k: "b", t: "Tổng chi phí trung bình tối thiểu" },
+                    { k: "c", t: "Lợi nhuận kinh tế dương" },
+                    { k: "d", t: "Tổng doanh thu bằng tổng chi phí biến đổi" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_57", chapter: "Chương 3",
+                question: "Câu 32 (CTHH). Khi giá bán nhỏ hơn chi phí trung bình, doanh nghiệp cạnh tranh hoàn hảo nên:",
+                options: [
+                    { k: "a", t: "Sản xuất ở mức sản lượng tại đó P = MC" },
+                    { k: "b", t: "Sản xuất ở mức sản lượng tại đó MR = MC" },
+                    { k: "c", t: "Ngừng sản xuất" },
+                    { k: "d", t: "Các khả năng trên đều có thể xảy ra" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_58", chapter: "Chương 3",
+                question: "Câu 33 (CTHH). Giả sử một hãng đang cân nhắc liệu có nên đóng cửa hay không để tối thiểu hóa thua lỗ. Nếu giá bằng chi phí biến đổi trung bình của sản xuất thì:",
+                options: [
+                    { k: "a", t: "Tổng doanh thu bằng tổng chi phí cố định và thua lỗ bằng tổng chi phí biến đổi" },
+                    { k: "b", t: "Tổng chi phí biến đổi bằng tổng chi phí cố định" },
+                    { k: "c", t: "Tổng chi phí bằng tổng chi phí biến đổi" },
+                    { k: "d", t: "Tổng doanh thu bằng tổng chi phí biến đổi và thua lỗ bằng tổng chi phí cố định" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_59", chapter: "Chương 3",
+                question: "Câu 34 (CTHH). Trong ngắn hạn, doanh nghiệp cạnh tranh nên tiếp tục sản xuất khi:",
+                options: [
+                    { k: "a", t: "Giá lớn hơn AVC_min nhưng nhỏ hơn AC_min" },
+                    { k: "b", t: "TR lớn hơn VC nhưng nhỏ hơn TC" },
+                    { k: "c", t: "Phần thua lỗ nhỏ hơn chi phí cố định" },
+                    { k: "d", t: "Tất cả đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_60", chapter: "Chương 3",
+                question: "Câu 35 (CTHH). Trong ngắn hạn, doanh nghiệp cạnh tranh phải đóng cửa sản xuất khi:",
+                options: [
+                    { k: "a", t: "Giá nhỏ hơn Chi phí biến đổi trung bình tối thiểu" },
+                    { k: "b", t: "Tổng doanh thu nhỏ hơn tổng chi phí biến đổi" },
+                    { k: "c", t: "Tổng doanh thu nhỏ hơn tổng chi phí" },
+                    { k: "d", t: "Phần thua lỗ lớn hơn Chi phí cố định" },
+                    { k: "e", t: "Cả a, b, d đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c3_61", chapter: "Chương 3",
+                question: "Câu 36 (CTHH). Trong ngắn hạn, khi doanh nghiệp cạnh tranh trong tình trạng TR < VC thì DN trong tình trạng gì?",
+                options: [
+                    { k: "a", t: "Có lợi nhuận" },
+                    { k: "b", t: "Bị lỗ và nên đóng cửa sản xuất tạm thời" },
+                    { k: "c", t: "Hòa vốn" },
+                    { k: "d", t: "Bị lỗ nhưng vẫn nên tiếp tục sản xuất để tối thiểu hóa thua lỗ" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_62", chapter: "Chương 3",
+                question: "Câu 37 (CTHH). Một doanh nghiệp cạnh tranh có AVC_min < P < AC_min thì DN cạnh tranh đang trong tình trạng:",
+                options: [
+                    { k: "a", t: "Bị thua lỗ và nên ngừng sản xuất tạm thời." },
+                    { k: "b", t: "Hòa vốn" },
+                    { k: "c", t: "Bị thua lỗ nhưng vẫn tiếp tục sản xuất" },
+                    { k: "d", t: "Có lợi nhuận" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_63", chapter: "Chương 3",
+                question: "Câu 38 (CTHH). Một doanh nghiệp cạnh tranh có VC < TR < TC thì DN cạnh tranh đang trong tình trạng:",
+                options: [
+                    { k: "a", t: "Bị thua lỗ và nên ngừng sản xuất tạm thời." },
+                    { k: "b", t: "Hòa vốn" },
+                    { k: "c", t: "Có lợi nhuận" },
+                    { k: "d", t: "Bị thua lỗ nhưng vẫn tiếp tục sản xuất" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_64", chapter: "Chương 3",
+                question: "Câu 39 (CTHH). Phát biểu nào sau đây đúng trong một ngành cạnh tranh hoàn hảo?",
+                options: [
+                    { k: "a", t: "Các doanh nghiệp (DN) mới tự do gia nhập ngành và các DN hiện có có thể rời bỏ ngành một cách dễ dàng." },
+                    { k: "b", t: "Mỗi DN có chiến lược giá riêng" },
+                    { k: "c", t: "Các DN có chất lượng sản phẩm khác nhau" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_65", chapter: "Chương 3",
+                question: "Câu 40 (CTHH). Trong dài hạn, DN trong thị trường cạnh tranh hoàn hảo sẽ rời bỏ ngành nếu:",
+                options: [
+                    { k: "a", t: "Giá nhỏ hơn chi phí biến đổi bình quân." },
+                    { k: "b", t: "Giá nhỏ hơn chi phí cận biên." },
+                    { k: "c", t: "Giá nhỏ hơn điểm thấp nhất của đường chi phí cận biên." },
+                    { k: "d", t: "Giá không đủ để bù đắp tổng chi phí sản xuất bình quân tối thiểu." }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_66", chapter: "Chương 3",
+                question: "Câu 41 (CTHH). Điều nào dưới đây không xảy ra trong dài hạn khi các DN trong ngành tạo ra lợi nhuận:",
+                options: [
+                    { k: "a", t: "Các hãng mới sẽ gia nhập ngành" },
+                    { k: "b", t: "Đường cung dịch sang phải" },
+                    { k: "c", t: "Giá thị trường tăng" },
+                    { k: "d", t: "Lợi nhuận giảm" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_67", chapter: "Chương 3",
+                question: "Câu 42 (CTHH). Trên thị trường có tự do gia nhập và rời bỏ thị trường, trong dài hạn lợi nhuận kinh tế sẽ:",
+                options: [
+                    { k: "a", t: "Nhỏ hơn 0" },
+                    { k: "b", t: "Bằng 0" },
+                    { k: "c", t: "Lớn hơn 0" },
+                    { k: "d", t: "Không xác định" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c3_68", chapter: "Chương 3",
+                question: "Câu 43 (CTHH). Trong dài hạn lợi nhuận kinh tế của DNCT có xu hướng giảm dần đến 0 vì:",
+                options: [
+                    { k: "a", t: "Các yếu tố sản xuất đều thay đổi trong dài hạn" },
+                    { k: "b", t: "Số lượng doanh nghiệp trong ngành bị hạn chế" },
+                    { k: "c", t: "Có sự gia nhập của các doanh nghiệp mới" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_69", chapter: "Chương 3",
+                question: "Câu 44 (CTHH). Cân bằng dài hạn của DN trong thị trường cạnh tranh không thể tồn tại nếu:",
+                options: [
+                    { k: "a", t: "Lợi nhuận kinh tế bằng 0, vì thế không có sự gia nhập hoặc rút lui" },
+                    { k: "b", t: "Mỗi hãng tối đa hóa lợi nhuận ngắn hạn của mình" },
+                    { k: "c", t: "Tồn tại lợi nhuận kinh tế dương" },
+                    { k: "d", t: "Mỗi hãng sản xuất ở điểm chi phí trung bình dài hạn tối thiểu, và không có động cơ thay đổi quy mô" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c3_70", chapter: "Chương 3",
+                question: "Câu 45 (CTHH). Trên thị trường có tự do gia nhập và rời bỏ thị trường, trong dài hạn, giá sẽ:",
+                options: [
+                    { k: "a", t: "Nhỏ hơn chi phí trung bình" },
+                    { k: "b", t: "Lớn hơn chi phí trung bình" },
+                    { k: "c", t: "Bằng chi phí trung bình" },
+                    { k: "d", t: "Bằng chi phí trung bình nhỏ nhất" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_71", chapter: "Chương 3",
+                question: "Câu 46 (CTHH). Điều kiện cân bằng dài hạn của doanh nghiệp cạnh tranh hoàn hảo là:",
+                options: [
+                    { k: "a", t: "P = LAC_min = SAC_min" },
+                    { k: "b", t: "LMC = SMC = MR = P" },
+                    { k: "c", t: "Quy mô sản xuất của doanh nghiệp là quy mô sản xuất ứng với AC_min (còn gọi là quy mô tối thiểu hóa chi phí hay quy mô hiệu quả)" },
+                    { k: "d", t: "Quy mô sản xuất của DN là quy mô có tính kinh tế không đổi theo quy mô" },
+                    { k: "e", t: "Các câu trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c3_72", chapter: "Chương 3",
+                question: "Câu 47 (CTHH). Lỗ tối đa mà doanh nghiệp cạnh tranh hoàn hảo có thể chịu trong dài hạn là:",
+                options: [
+                    { k: "a", t: "Không" },
+                    { k: "b", t: "Tổng chi phí" },
+                    { k: "c", t: "Tổng chi phí biến đổi" },
+                    { k: "d", t: "Không có đáp án đúng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_73", chapter: "Chương 3",
+                question: "Câu 48 (CTHH). Trong thị trường cạnh tranh hoàn hảo nếu các doanh nghiệp mới gia nhập làm cho lượng cầu yếu tố sản xuất tăng nhưng giá các yếu tố sản xuất không đổi thì đường cung dài hạn của thị trường cạnh tranh sẽ:",
+                options: [
+                    { k: "a", t: "Là đường dốc lên" },
+                    { k: "b", t: "Là đường dốc xuống" },
+                    { k: "c", t: "Là đường thẳng đứng" },
+                    { k: "d", t: "Là đường nằm ngang" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c3_74", chapter: "Chương 3",
+                question: "Câu 49 (CTHH). Trong thị trường cạnh tranh hoàn hảo, đường cung thị trường trong dài hạn của ngành có chi phí giảm dần theo quy mô có dạng:",
+                options: [
+                    { k: "a", t: "Là đường thẳng dốc xuống từ trái qua phải" },
+                    { k: "b", t: "Là đường thẳng đứng" },
+                    { k: "c", t: "Là đường thẳng dốc lên từ trái qua phải" },
+                    { k: "d", t: "Là đường nằm ngang" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c3_75", chapter: "Chương 3",
+                question: "Câu 50 (CTHH). Đường cung thị trường dài hạn của một ngành cạnh tranh hoàn hảo có dạng dốc xuống về bên phải, do:",
+                options: [
+                    { k: "a", t: "Khi ngành mở rộng quy mô sản xuất thì giá các yếu tố đầu vào không đổi" },
+                    { k: "b", t: "Khi ngành mở rộng quy mô sản xuất thì giá các yếu tố đầu vào giảm" },
+                    { k: "c", t: "Khi ngành mở rộng quy mô sản xuất thì giá các yếu tố đầu vào tăng" },
+                    { k: "d", t: "Các nguồn lực được sử dụng hiệu quả." }
+                ],
+                correct: ["b"]
+            },
+
+            // ================= CHƯƠNG 4 =================
+            {
+                id: "c4_1", chapter: "Chương 4",
+                question: "Câu 1. Một thị trường độc quyền bán:",
+                options: [
+                    { k: "a", t: "Có nhiều sản phẩm thay thế" },
+                    { k: "b", t: "Chỉ có duy nhất một người mua" },
+                    { k: "c", t: "Không có rào cản đối với sự gia nhập của các hãng đối thủ" },
+                    { k: "d", t: "Chỉ có một hãng duy nhất" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_2", chapter: "Chương 4",
+                question: "Câu 2. Cản trở nào dưới đây là cản trở tự nhiên đối với các hãng mới muốn xâm nhập thị trường:",
+                options: [
+                    { k: "a", t: "Bằng phát minh" },
+                    { k: "b", t: "Tính kinh tế của quy mô" },
+                    { k: "c", t: "Bản quyền" },
+                    { k: "d", t: "Tất cả các đáp án trên" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_3", chapter: "Chương 4",
+                question: "Câu 3. Rào cản gia nhập thị trường độc quyền hoàn toàn bao gồm:",
+                options: [
+                    { k: "a", t: "Bằng phát minh sáng chế" },
+                    { k: "b", t: "Tính kinh tế của quy mô" },
+                    { k: "c", t: "Đặc quyền kinh doanh của chính phủ" },
+                    { k: "d", t: "Tất cả các điều trên" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_4", chapter: "Chương 4",
+                question: "Câu 4. Sức mạnh thị trường của nhà độc quyền đề cập tới:",
+                options: [
+                    { k: "a", t: "Khả năng đạt được chỉ tiêu sản xuất" },
+                    { k: "b", t: "Khả năng kiểm soát thị trường" },
+                    { k: "c", t: "Việc sản xuất một sản phẩm chất lượng cao mà rất ít người mua có thể cưỡng lại được" },
+                    { k: "d", t: "Khả năng đặt giá (đặt giá bán cao hơn chi phí cận biên)" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_5", chapter: "Chương 4",
+                question: "Câu 5. Khả năng tối đa hóa lợi nhuận bằng việc đặt giá là:",
+                options: [
+                    { k: "a", t: "Có thể chỉ khi hãng giữ một bằng sáng chế về sản phẩm mà hãng bán" },
+                    { k: "b", t: "Có thể chỉ khi hãng là độc quyền tự nhiên" },
+                    { k: "c", t: "Một đặc trưng cơ bản của độc quyền" },
+                    { k: "d", t: "Một đặc trưng cơ bản của thị trường cạnh tranh" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c4_6", chapter: "Chương 4",
+                question: "Câu 6. Khi một doanh nghiệp duy nhất cung cấp cho thị trường với chi phí trung bình thấp hơn hai hoặc nhiều DN, ngành này là:",
+                options: [
+                    { k: "a", t: "Độc quyền do sở hữu nguồn lực then chốt" },
+                    { k: "b", t: "Độc quyền do chính phủ" },
+                    { k: "c", t: "Độc quyền tự nhiên" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c4_7", chapter: "Chương 4",
+                question: "Câu 7. Độc quyền tự nhiên tồn tại khi:",
+                options: [
+                    { k: "a", t: "Chính phủ bảo hộ cho hãng bằng việc đảm bảo tính độc quyền" },
+                    { k: "b", t: "DN có tính kinh tế theo quy mô (kinh tế tăng dần theo quy mô)" },
+                    { k: "c", t: "Chi phí trung bình luôn giảm khi hãng tăng sản lượng" },
+                    { k: "d", t: "Đường tổng chi phí trung bình dốc xuống" },
+                    { k: "e", t: "(b), (c) và (d)" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c4_8", chapter: "Chương 4",
+                question: "Câu 8. Nếu một hãng độc quyền muốn tối đa hóa lợi nhuận thì hãng cần:",
+                options: [
+                    { k: "a", t: "Tối đa hóa doanh thu" },
+                    { k: "b", t: "Tối đa hóa lợi nhuận đơn vị" },
+                    { k: "c", t: "Lựa chọn mức sản lượng tại đó chi phí trung bình là nhỏ nhất" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_9", chapter: "Chương 4",
+                question: "Câu 9. Đối với một nhà độc quyền sự thay đổi tổng doanh thu do bán thêm một đơn vị sản phẩm:",
+                options: [
+                    { k: "a", t: "Lớn hơn chi phí cận biên" },
+                    { k: "b", t: "Bằng giá sản phẩm" },
+                    { k: "c", t: "Lớn hơn giá sản phẩm" },
+                    { k: "d", t: "Nhỏ hơn giá bán sản phẩm" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_10", chapter: "Chương 4",
+                question: "Câu 10. Mục tiêu doanh thu tối đa của doanh nghiệp độc quyền phải thỏa mãn điều kiện:",
+                options: [
+                    { k: "a", t: "MR = 0" },
+                    { k: "b", t: "MR = MC" },
+                    { k: "c", t: "TR = TC" },
+                    { k: "d", t: "P = MC" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c4_11", chapter: "Chương 4",
+                question: "Câu 11. Đường cầu của doanh nghiệp độc quyền là:",
+                options: [
+                    { k: "a", t: "Dốc xuống qua bên phải" },
+                    { k: "b", t: "Nằm ngang song song với trục hoành" },
+                    { k: "c", t: "Đường cầu của thị trường" },
+                    { k: "d", t: "(b) và (c)" },
+                    { k: "e", t: "(a) và (c)" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c4_12", chapter: "Chương 4",
+                question: "Câu 12. Đường doanh thu biên của doanh nghiệp độc quyền là:",
+                options: [
+                    { k: "a", t: "Đường dốc xuống qua bên phải" },
+                    { k: "b", t: "Nằm bên trên đường cầu thị trường" },
+                    { k: "c", t: "Nằm bên dưới đường cầu thị trường" },
+                    { k: "d", t: "(a) và (c)" },
+                    { k: "e", t: "(a) và (b)" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_13", chapter: "Chương 4",
+                question: "Câu 13. Sự khác nhau giữa doanh thu trung bình của doanh nghiệp độc quyền và cạnh tranh là:",
+                options: [
+                    { k: "a", t: "Doanh thu trung bình bằng giá" },
+                    { k: "b", t: "Doanh thu trung bình khác với doanh thu biên" },
+                    { k: "c", t: "Cả a và b đều đúng" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_14", chapter: "Chương 4",
+                question: "Câu 14. Nhà độc quyền đối diện với đường cầu dốc xuống, doanh thu cận biên không bao giờ lớn hơn giá vì:",
+                options: [
+                    { k: "a", t: "Nhà độc quyền phải giảm giá để bán thêm sản phẩm trong bất kỳ giai đoạn nào" },
+                    { k: "b", t: "Nhà độc quyền sẽ là một tập đoàn lớn hơn với chi phí cố định cao hơn" },
+                    { k: "c", t: "Nhà độc quyền phải chấp nhận doanh thu cận biên vì nó được suy ra từ đường cầu thị trường" },
+                    { k: "d", t: "Người sản xuất sản phẩm thay thế duy trì giá thấp" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c4_15", chapter: "Chương 4",
+                question: "Câu 15. DN độc quyền muốn tăng sản lượng thì phải:",
+                options: [
+                    { k: "a", t: "Không làm gì vì DN có quyền quyết định giá bán" },
+                    { k: "b", t: "Tăng giá" },
+                    { k: "c", t: "Có thể tăng giá hoặc giảm giá tùy từng trường hợp cụ thể" },
+                    { k: "d", t: "Giảm giá" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_16", chapter: "Chương 4",
+                question: "Câu 16. Nhà độc quyền tối đa hóa lợi nhuận bằng cách:",
+                options: [
+                    { k: "a", t: "Sản xuất số lượng sản phẩm tại mức doanh thu cận biên bằng chi phí cận biên" },
+                    { k: "b", t: "Sản xuất mức sản lượng tại chi phí cận biên bằng giá" },
+                    { k: "c", t: "(a) và Đặt giá bằng Chi phí cận biên" },
+                    { k: "d", t: "(b) và Đặt giá cao nhất mà thị trường có thể chấp nhận" },
+                    { k: "e", t: "(a) và Đặt giá dựa vào đường cầu" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c4_17", chapter: "Chương 4",
+                question: "Câu 17. Để tối đa hóa lợi nhuận, nhà độc quyền quyết định mức sản lượng mà tại đó:",
+                options: [
+                    { k: "a", t: "P > MR > MC" },
+                    { k: "b", t: "P = AR = MR = MC" },
+                    { k: "c", t: "P < MC < MR" },
+                    { k: "d", t: "P = AR > MR = MC" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_18", chapter: "Chương 4",
+                question: "Câu 18. Nếu một nhà độc quyền đang sản xuất tại mức sản lượng tại đó có chi phí biên lớn hơn doanh thu biên, để tăng lợi nhuận thì nhà độc quyền nên:",
+                options: [
+                    { k: "a", t: "Giảm giá và giảm sản lượng" },
+                    { k: "b", t: "Tăng giá và giảm sản lượng" },
+                    { k: "c", t: "Giảm giá và tăng sản lượng" },
+                    { k: "d", t: "Không làm gì cả" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_19", chapter: "Chương 4",
+                question: "Câu 19. Nhà độc quyền thường thu lợi nhuận kinh tế dương vì:",
+                options: [
+                    { k: "a", t: "Họ nhận được trợ cấp của chính phủ" },
+                    { k: "b", t: "Các rào cản gia nhập ngăn chặn sự giảm giá" },
+                    { k: "c", t: "Việc nắm giữ rủi ro độc quyền đảm bảo lợi nhuận kinh tế" },
+                    { k: "d", t: "Khả năng định giá đảm bảo lợi nhuận kinh tế dương" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_20", chapter: "Chương 4",
+                question: "Câu 20. Đường cung của DN độc quyền bán:",
+                options: [
+                    { k: "a", t: "Là đường chi phí cận biên phía trên AVC_min" },
+                    { k: "b", t: "Là đường doanh thu cận biên" },
+                    { k: "c", t: "Trong độc quyền không có đường cung" },
+                    { k: "d", t: "Là đường chi phí cận biên" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c4_21", chapter: "Chương 4",
+                question: "Câu 21. DN độc quyền không có đường cung bởi vì:",
+                options: [
+                    { k: "a", t: "Không tồn tại mối quan hệ 1:1 giữa giá bán và sản lượng cung ứng của DN" },
+                    { k: "b", t: "Quyết định sản xuất của DN độc quyền còn dựa vào đường cầu" },
+                    { k: "c", t: "DN độc quyền không có đối thủ cạnh tranh." },
+                    { k: "d", t: "(a) và (b) đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_22", chapter: "Chương 4",
+                question: "Câu 22. Trong ngắn hạn của thị trường độc quyền, câu nào sau đây chưa thể khẳng định:",
+                options: [
+                    { k: "a", t: "Để có lợi nhuận tối đa luôn cung ứng tại mức sản lượng có cầu co giãn nhiều" },
+                    { k: "b", t: "Doanh thu cực đại khi MR = 0" },
+                    { k: "c", t: "Đường MC luôn luôn cắt AC tại AC_min" },
+                    { k: "d", t: "Doanh nghiệp kinh doanh luôn có lợi nhuận" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_23", chapter: "Chương 4",
+                question: "Câu 23. Khi doanh nghiệp độc quyền tăng lượng sản phẩm bán ra, thì điều nào sau đây đúng:",
+                options: [
+                    { k: "a", t: "Gây ra hai hiệu ứng đối với tổng doanh thu là hiệu ứng sản lượng và hiệu ứng giá" },
+                    { k: "b", t: "Khi hiệu ứng sản lượng lớn hơn hiệu ứng giá thì tổng doanh thu tăng" },
+                    { k: "c", t: "Khi hiệu ứng giá lớn hơn hiệu ứng sản lượng thì tổng doanh thu giảm" },
+                    { k: "d", t: "Tất cả các phương án trên" },
+                    { k: "e", t: "Tất cả các phương án trên ngoại trừ a" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_24", chapter: "Chương 4",
+                question: "Câu 24. Trong thị trường độc quyền hoàn toàn, chính phủ đánh thuế không theo sản lượng sẽ ảnh hưởng:",
+                options: [
+                    { k: "a", t: "Người tiêu dùng và người sản xuất cùng gánh" },
+                    { k: "b", t: "P tăng" },
+                    { k: "c", t: "Q giảm" },
+                    { k: "d", t: "Tất cả các câu trên đều sai" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_25", chapter: "Chương 4",
+                question: "Câu 25. Giải pháp can thiệp nào của chính phủ đối với doanh nghiệp trong thị trường độc quyền hoàn toàn buộc doanh nghiệp phải gia tăng sản lượng cao nhất:",
+                options: [
+                    { k: "a", t: "Đánh thuế không theo sản lượng" },
+                    { k: "b", t: "Quy định giá bán là giao điểm của đường cầu và đường MC" },
+                    { k: "c", t: "Quy định giá bán bằng với MR" },
+                    { k: "d", t: "Đánh thuế theo sản lượng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_26", chapter: "Chương 4",
+                question: "Câu 26. Để điều tiết một phần lợi nhuận của doanh nghiệp độc quyền, chính phủ nên quy định mức giá tối đa (Pmax):",
+                options: [
+                    { k: "a", t: "Pmax = MC" },
+                    { k: "b", t: "Pmax = AC" },
+                    { k: "c", t: "Pmax = MR" },
+                    { k: "d", t: "Pmax = AVC" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_27", chapter: "Chương 4",
+                question: "Câu 27. Đâu là một trong các chính sách công cộng để kiểm soát độc quyền:",
+                options: [
+                    { k: "a", t: "Chính phủ đánh thuế vào DN độc quyền" },
+                    { k: "b", t: "Chính phủ đưa ra các luật chống độc quyền" },
+                    { k: "c", t: "Chính phủ điều chỉnh giá, bắt DN độc quyền sản xuất tại P = MC" },
+                    { k: "d", t: "Chính phủ sở hữu các hãng độc quyền" },
+                    { k: "e", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c4_28", chapter: "Chương 4",
+                question: "Câu 28. Trong thị trường độc quyền hoàn toàn có MR = -Q/10 + 1000; MC = Q/10 + 400. Nếu chính phủ quy định mức giá buộc doanh nghiệp phải gia tăng mức sản lượng cao nhất, vậy mức giá đó là:",
+                options: [
+                    { k: "a", t: "P = 800" },
+                    { k: "b", t: "P = 400" },
+                    { k: "c", t: "P = 600" },
+                    { k: "d", t: "Các phương án trên đều sai" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c4_29", chapter: "Chương 4",
+                question: "Câu 29. Một doanh nghiệp độc quyền hoàn toàn có hàm chi phí TC = Q^2 - 5Q + 100, hàm cầu thị trường có dạng: P = -2Q + 55, mức sản lượng cao nhất mà không bị lỗ là:",
+                options: [
+                    { k: "a", t: "18" },
+                    { k: "b", t: "13,75" },
+                    { k: "c", t: "20" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_30", chapter: "Chương 4",
+                question: "Câu 30. Một doanh nghiệp độc quyền hoàn toàn có hàm chi phí TC = Q^2 - 5Q + 100, hàm cầu thị trường có dạng: P = -2Q + 55. Ở mức sản lượng 13,75 sản phẩm thì doanh nghiệp:",
+                options: [
+                    { k: "a", t: "Tối đa hóa lợi nhuận" },
+                    { k: "b", t: "Tối đa hóa doanh thu" },
+                    { k: "c", t: "Tối đa hóa sản lượng mà không bị lỗ" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_31", chapter: "Chương 4",
+                question: "Câu 31. Doanh nghiệp độc quyền gây ra khoản mất không cho xã hội vì:",
+                options: [
+                    { k: "a", t: "DN độc quyền sản xuất mức sản lượng thấp hơn sản lượng tối ưu của xã hội" },
+                    { k: "b", t: "DN độc quyền sản xuất mức sản lượng cao hơn sản lượng tối ưu của xã hội" },
+                    { k: "c", t: "(a) và đặt giá cao hơn chi phí biên (hay giá của xã hội)" },
+                    { k: "d", t: "(b) và đặt giá cao hơn chi phí biên (hay giá của xã hội)" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c4_32", chapter: "Chương 4",
+                question: "Câu 32. Doanh nghiệp trên thị trường nào không gây ra khoản mất không cho xã hội (hay khoản mất không DWL = 0):",
+                options: [
+                    { k: "a", t: "Cạnh tranh độc quyền" },
+                    { k: "b", t: "Độc quyền tập đoàn" },
+                    { k: "c", t: "Độc quyền hoàn toàn" },
+                    { k: "d", t: "Cạnh tranh hoàn hảo" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_33", chapter: "Chương 4",
+                question: "Câu 33. Trong thị trường độc quyền hoàn toàn, mức sản lượng tối đa hóa lợi nhuận nằm ở phần đường cầu:",
+                options: [
+                    { k: "a", t: "Co giãn ít" },
+                    { k: "b", t: "Co giãn nhiều" },
+                    { k: "c", t: "Hoàn toàn không co giãn" },
+                    { k: "d", t: "Co giãn đơn vị" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_34", chapter: "Chương 4",
+                question: "Câu 34. Chỉ số LERNER được tính bằng công thức nào:",
+                options: [
+                    { k: "a", t: "L = P - MC/P" },
+                    { k: "b", t: "L = MC/P" },
+                    { k: "c", t: "L = (P - MC)/P" },
+                    { k: "d", t: "L = (P - MC)xP" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c4_35", chapter: "Chương 4",
+                question: "Câu 35. Doanh nghiệp trên thị trường nào không có sức mạnh thị trường (hay chỉ số LERNER L = 0):",
+                options: [
+                    { k: "a", t: "Cạnh tranh độc quyền." },
+                    { k: "b", t: "Cạnh tranh hoàn hảo" },
+                    { k: "c", t: "Độc quyền nhóm" },
+                    { k: "d", t: "Độc quyền hoàn toàn" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_36", chapter: "Chương 4",
+                question: "Câu 36. Chỉ số LERNER = 0 khi:",
+                options: [
+                    { k: "a", t: "Chi phí biên bằng 0" },
+                    { k: "b", t: "Giá lớn hơn chi phí biên" },
+                    { k: "c", t: "Giá nhỏ hơn chi phí biên" },
+                    { k: "d", t: "Giá bằng chi phí biên" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_37", chapter: "Chương 4",
+                question: "Câu 37. Doanh nghiệp độc quyền bán với đường cầu P = 100 - 2Q, AC = 40 (không đổi ứng với một mức sản lượng). Tại mức giá có lợi nhuận tối đa, độ co giãn của cầu đối với giá là:",
+                options: [
+                    { k: "a", t: "-2" },
+                    { k: "b", t: "-1/2" },
+                    { k: "c", t: "-3/7" },
+                    { k: "d", t: "-7/3" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c4_38", chapter: "Chương 4",
+                question: "Câu 38. Một doanh nghiệp độc quyền hoàn toàn tối đa hóa lợi nhuận ở mức giá là 20, có hệ số co giãn của cầu theo giá là -2, vậy mức sản lượng tối đa hóa lợi nhuận tại đó có MC bằng:",
+                options: [
+                    { k: "a", t: "10" },
+                    { k: "b", t: "40" },
+                    { k: "c", t: "20" },
+                    { k: "d", t: "Các phương án trên đều sai" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c4_39", chapter: "Chương 4",
+                question: "Câu 39. Ở mức sản lượng tối đa hóa lợi nhuận của nhà độc quyền có hệ số co giãn của cầu theo giá là -3, chi phí biên là 10. Vậy giá bán ở mức sản lượng tối đa hóa lợi nhuận là:",
+                options: [
+                    { k: "a", t: "20" },
+                    { k: "b", t: "15" },
+                    { k: "c", t: "10" },
+                    { k: "d", t: "Các phương án trên đều sai" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c4_40", chapter: "Chương 4",
+                question: "Câu 40. Để nhà độc quyền có thể thực hiện phân biệt giá:",
+                options: [
+                    { k: "a", t: "Nhà độc quyền phải có khả năng phân đoạn thị trường theo các mức giá khác nhau mà người tiêu dùng sẵn sàng trả" },
+                    { k: "b", t: "Nhà độc quyền phải là người chấp nhận giá" },
+                    { k: "c", t: "Nhà độc quyền phải có chi phí cận biên khác nhau cho các mức sản lượng khác nhau" },
+                    { k: "d", t: "Nhà độc quyền phải giảm chi phí biến đổi trung bình" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c4_41", chapter: "Chương 4",
+                question: "Câu 41. Cách thức mà doanh nghiệp đòi hỏi mỗi khách hàng phải trả cái giá tối đa mà khách hàng ấy dự định trả cho một đơn vị được mua trên thị trường là:",
+                options: [
+                    { k: "a", t: "Phân biệt giá cấp một" },
+                    { k: "b", t: "Phân biệt giá cấp hai" },
+                    { k: "c", t: "Phân biệt giá cấp ba" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c4_42", chapter: "Chương 4",
+                question: "Câu 42. Một hãng độc quyền thực hiện phân biệt giá hoàn hảo, đường doanh thu cận biên sẽ trùng với:",
+                options: [
+                    { k: "a", t: "Đường cầu của doanh nghiệp độc quyền" },
+                    { k: "b", t: "Đường doanh thu trung bình" },
+                    { k: "c", t: "Đường cầu của thị trường" },
+                    { k: "d", t: "Đường cung của DN độc quyền" },
+                    { k: "e", t: "Tất cả đều đúng ngoại trừ d" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c4_43", chapter: "Chương 4",
+                question: "Câu 43. Nếu một hãng độc quyền thực hiện phân biệt giá hoàn hảo thì:",
+                options: [
+                    { k: "a", t: "Hãng sẽ sản xuất mức sản lượng tại đó chi phí cận biên cắt đường cầu" },
+                    { k: "b", t: "Hãng sẽ sản xuất mức sản lượng bằng ngành cạnh tranh hoàn hảo" },
+                    { k: "c", t: "Có nhiều mức giá bán khác nhau trên thị trường" },
+                    { k: "d", t: "Hãng sẽ sản xuất mức sản lượng tại đó giá bằng tổng chi phí trung bình" },
+                    { k: "e", t: "Cả a, b, c đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c4_44", chapter: "Chương 4",
+                question: "Câu 44. Khi nhà độc quyền phân biệt giá hoàn hảo thì điều nào sau đây đúng:",
+                options: [
+                    { k: "a", t: "Thặng dư tiêu dùng sẽ lớn nhất" },
+                    { k: "b", t: "Thặng dư sản xuất sẽ lớn nhất (lớn hơn trường hợp bán 1 giá)" },
+                    { k: "c", t: "Thặng dư tiêu dùng sẽ bằng 0, khoản mất không bằng 0" },
+                    { k: "d", t: "Lợi nhuận thấp hơn trường hợp bán 1 giá" },
+                    { k: "e", t: "(b) và (c)" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c4_45", chapter: "Chương 4",
+                question: "Câu 45. DN độc quyền phân chia thị trường thành các tiểu thị trường theo thu nhập, giới tính hoặc theo tuổi tác, rồi định giá khác nhau cho các tiểu thị trường. Phương thức này được gọi là:",
+                options: [
+                    { k: "a", t: "Phân biệt giá cấp một" },
+                    { k: "b", t: "Phân biệt giá cấp hai" },
+                    { k: "c", t: "Phân biệt giá cấp ba" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c4_46", chapter: "Chương 4",
+                question: "Câu 46. Trong trường hợp DN độc quyền áp dụng mức giá khác nhau cho những khối lượng sản phẩm khác nhau. Khi đó DN độc quyền đang thực hiện:",
+                options: [
+                    { k: "a", t: "Phân biệt giá cấp 1 (Phân biệt giá hoàn hảo)" },
+                    { k: "b", t: "Phân biệt giá cấp hai" },
+                    { k: "c", t: "Phân biệt giá cấp ba" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["b"]
+            },
+
+            // ================= CHƯƠNG 5 =================
+            {
+                id: "c5_1", chapter: "Chương 5",
+                question: "Câu 1. Đặc điểm cơ bản của thị trường cạnh tranh độc quyền là:",
+                options: [
+                    { k: "a", t: "Mỗi doanh nghiệp chỉ có khả năng hạn chế ảnh hưởng tới giá cả sản phẩm của mình" },
+                    { k: "b", t: "Có nhiều doanh nghiệp sản xuất ra những sản phẩm có thể dễ thay thế cho nhau" },
+                    { k: "c", t: "Cả (a) và (b) đều sai" },
+                    { k: "d", t: "Cả (a) và (b) đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_2", chapter: "Chương 5",
+                question: "Câu 2. Đặc điểm nào dưới đây không phải của thị trường cạnh tranh độc quyền:",
+                options: [
+                    { k: "a", t: "Ngành gồm nhiều hãng" },
+                    { k: "b", t: "Các hãng là những người tối đa hóa lợi nhuận" },
+                    { k: "c", t: "Các hãng chọn sản lượng ở mức chi phí cận biên bằng doanh thu cận biên" },
+                    { k: "d", t: "Sản phẩm của các hãng trong ngành là giống hệt nhau" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_3", chapter: "Chương 5",
+                question: "Câu 3. Doanh nghiệp trong thị trường cạnh tranh độc quyền:",
+                options: [
+                    { k: "a", t: "Chỉ được gia nhập ngành, nhưng không được rời bỏ ngành" },
+                    { k: "b", t: "Hoàn toàn không thể gia nhập và rời bỏ thị trường" },
+                    { k: "c", t: "Chỉ được rời bỏ ngành, nhưng không được gia nhập ngành" },
+                    { k: "d", t: "Có sự tự do gia nhập và rời bỏ ngành" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_4", chapter: "Chương 5",
+                question: "Câu 4. Nguyên tắc tối đa hóa lợi nhuận của Doanh nghiệp cạnh tranh độc quyền trong ngắn hạn là:",
+                options: [
+                    { k: "a", t: "Sản xuất tại AC = MC và dựa vào đường MC để xác định mức giá bán" },
+                    { k: "b", t: "Sản xuất tại P = MC và dựa vào đường cầu để xác định mức giá bán" },
+                    { k: "c", t: "Sản xuất tại MR = MC và dựa vào đường cầu để xác định giá bán" },
+                    { k: "d", t: "Sản xuất tại AR = MC và dựa vào đường MR để xác định giá bán" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c5_5", chapter: "Chương 5",
+                question: "Câu 5. Đường cầu của doanh nghiệp cạnh tranh độc quyền:",
+                options: [
+                    { k: "a", t: "Là đường cầu dốc xuống từ trái sang phải" },
+                    { k: "b", t: "Là đường cầu thẳng đứng song song với trục giá" },
+                    { k: "c", t: "Là đường cầu của toàn bộ thị trường" },
+                    { k: "d", t: "Là đường cầu nằm ngang song song với trục sản lượng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c5_6", chapter: "Chương 5",
+                question: "Câu 6. Doanh nghiệp cạnh tranh độc quyền có:",
+                options: [
+                    { k: "a", t: "Tất cả các hãng sẽ thu được lợi nhuận kinh tế dương" },
+                    { k: "b", t: "Giá sẽ được đặt bằng chi phí cận biên nhằm tối đa hóa lợi nhuận" },
+                    { k: "c", t: "Giá sẽ thấp hơn trong cạnh tranh hoàn hảo" },
+                    { k: "d", t: "Giá luôn lớn hơn chi phí cận biên" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_7", chapter: "Chương 5",
+                question: "Câu 7. Trong dài hạn, khi lợi nhuận kinh tế dương trong một ngành cạnh tranh độc quyền:",
+                options: [
+                    { k: "a", t: "Các hãng mới sẽ gia nhập ngành, vì thế làm tăng cầu đối với sản phẩm của các hãng cũ trong ngành" },
+                    { k: "b", t: "Các hãng mới sẽ gia nhập ngành và cầu đối với sản phẩm của các hãng cũ trong ngành sẽ giảm" },
+                    { k: "c", t: "Các hãng sẽ rời bỏ thị trường, vì thế làm tăng cầu đối với sản phẩm của các hãng còn lại trong ngành" },
+                    { k: "d", t: "Hãng có thể trở thành độc quyền" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_8", chapter: "Chương 5",
+                question: "Câu 8. Trong dài hạn, tất cả các hãng trong ngành cạnh tranh độc quyền thu được:",
+                options: [
+                    { k: "a", t: "Lợi nhuận kế toán bằng 0" },
+                    { k: "b", t: "Lợi nhuận kinh tế âm" },
+                    { k: "c", t: "Lợi nhuận kinh tế dương" },
+                    { k: "d", t: "Lợi nhuận kinh tế bằng 0" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_9", chapter: "Chương 5",
+                question: "Câu 9. Trong dài hạn, hãng cạnh tranh độc quyền sẽ sản xuất một mức sản lượng tại đó giá bằng:",
+                options: [
+                    { k: "a", t: "Chi phí cận biên" },
+                    { k: "b", t: "Tổng chi phí bình quân tối thiểu" },
+                    { k: "c", t: "Chi phí biến đổi bình quân" },
+                    { k: "d", t: "Tổng chi phí bình quân" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_10", chapter: "Chương 5",
+                question: "Câu 10. Trong dài hạn, hãng cạnh tranh độc quyền sẽ:",
+                options: [
+                    { k: "a", t: "Đối mặt với đường cầu hoàn toàn co giãn" },
+                    { k: "b", t: "Sản xuất sản lượng ít hơn mức ứng với AC_min" },
+                    { k: "c", t: "Sản xuất sản lượng đúng tại mức có AC_min" },
+                    { k: "d", t: "Thu được lợi nhuận kinh tế" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_11", chapter: "Chương 5",
+                question: "Câu 11. Trong thị trường cạnh tranh độc quyền, tại điểm cân bằng dài hạn có:",
+                options: [
+                    { k: "a", t: "Doanh nghiệp đang sản xuất với quy mô thấp hơn mức tối ưu của xã hội" },
+                    { k: "b", t: "Mỗi doanh nghiệp đều tối đa hóa lợi nhuận nhưng chỉ hòa vốn (lợi nhuận kinh tế bằng 0)" },
+                    { k: "c", t: "Sẽ không có thêm sự gia nhập ngành hoặc rời bỏ ngành nào nữa" },
+                    { k: "d", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_12", chapter: "Chương 5",
+                question: "Câu 12. Trong dài hạn, doanh nghiệp trong thị trường cạnh tranh độc quyền sẽ sản xuất tại sản lượng có:",
+                options: [
+                    { k: "a", t: "LMC = SMC = MR = LAC = SAC" },
+                    { k: "b", t: "Chi phí trung bình LAC đạt cực tiểu" },
+                    { k: "c", t: "Chi phí trung bình LAC chưa đạt cực tiểu" },
+                    { k: "d", t: "MR = LMC = LAC" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c5_13", chapter: "Chương 5",
+                question: "Câu 13. Trong thị trường cạnh tranh độc quyền, lợi nhuận kinh tế trong dài hạn có xu hướng tiến tới bằng 0 vì:",
+                options: [
+                    { k: "a", t: "Sự khác biệt sản phẩm" },
+                    { k: "b", t: "Thiếu các rào cản thị trường" },
+                    { k: "c", t: "Công suất dư thừa" },
+                    { k: "d", t: "Mỗi hãng gặp đường cầu dốc xuống" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_14", chapter: "Chương 5",
+                question: "Câu 14. Điều nào sau đây đúng về trạng thái cân bằng dài hạn trong thị trường cạnh tranh độc quyền:",
+                options: [
+                    { k: "a", t: "Lợi nhuận kinh tế bằng 0" },
+                    { k: "b", t: "Giá bán bằng chi phí trung bình" },
+                    { k: "c", t: "Doanh nghiệp đang sản xuất với quy mô nhỏ hơn quy mô hiệu quả của xã hội" },
+                    { k: "d", t: "Giá bán lớn hơn chi phí cận biên" },
+                    { k: "e", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_15", chapter: "Chương 5",
+                question: "Câu 15. Trong thị trường cạnh tranh độc quyền, giá cân bằng dài hạn:",
+                options: [
+                    { k: "a", t: "Bằng chi phí trung bình dài hạn" },
+                    { k: "b", t: "Bằng chi phí trung bình dài hạn tối thiểu" },
+                    { k: "c", t: "(a) và lớn hơn chi phí biên dài hạn" },
+                    { k: "d", t: "(b) và lớn hơn chi phí biên dài hạn" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c5_16", chapter: "Chương 5",
+                question: "Câu 16. Điều nào sau đây đúng với thị trường cạnh tranh độc quyền:",
+                options: [
+                    { k: "a", t: "Doanh nghiệp đặt giá bán lớn hơn chi phí biên" },
+                    { k: "b", t: "Các doanh nghiệp có chút ít sức mạnh thị trường vì vậy gây ra khoản mất không" },
+                    { k: "c", t: "Trong ngắn hạn doanh nghiệp cạnh tranh độc quyền có thể thu được lợi nhuận, có thể hòa vốn hoặc có thể thua lỗ." },
+                    { k: "d", t: "Trong dài hạn, tại mức sản lượng tối ưu của DN chi phí bình quân chưa đạt giá trị tối thiểu" },
+                    { k: "e", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_17", chapter: "Chương 5",
+                question: "Câu 17. Một điểm khác biệt giữa cạnh tranh hoàn hảo và cạnh tranh độc quyền là:",
+                options: [
+                    { k: "a", t: "Ngành cạnh tranh hoàn hảo có số lượng ít hãng" },
+                    { k: "b", t: "Trong cạnh tranh độc quyền, sản phẩm giữa các hãng có chút ít sự khác biệt" },
+                    { k: "c", t: "Cạnh tranh độc quyền có rào cản gia nhập còn cạnh tranh hoàn hảo thì không" },
+                    { k: "d", t: "Các hãng trong ngành cạnh tranh độc quyền có chút ít sức mạnh thị trường" },
+                    { k: "e", t: "(b) và (d)" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_18", chapter: "Chương 5",
+                question: "Câu 18. Điều nào sau đây là điểm khác biệt giữa cạnh tranh độc quyền và cạnh tranh hoàn hảo:",
+                options: [
+                    { k: "a", t: "Các doanh nghiệp cạnh tranh là người chấp nhận giá còn các doanh nghiệp trong cạnh tranh độc quyền có thể tác động tới giá nhưng không nhiều." },
+                    { k: "b", t: "Trong ngắn hạn các doanh nghiệp cạnh tranh độc quyền tối đa hóa lợi nhuận tại chi phí biên bằng với doanh thu biên còn trong cạnh tranh hoàn hảo tại giá bằng chi phí biên." },
+                    { k: "c", t: "Trong dài hạn, cạnh tranh hoàn hảo sản xuất tại quy mô hiệu quả của xã hội và chi phí bình quân là thấp nhất còn cạnh tranh độc quyền sản xuất thấp hơn mức hiệu quả của xã hội và chi phí bình quân chưa đạt giá trị thấp nhất." },
+                    { k: "d", t: "Doanh nghiệp cạnh tranh hoàn hảo không có sức mạnh thị trường, còn doanh nghiệp cạnh tranh độc quyền có chút ít sức mạnh thị trường." },
+                    { k: "e", t: "Tất cả các đáp án trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_19", chapter: "Chương 5",
+                question: "Câu 19. Điểm giống nhau giữa thị trường cạnh tranh hoàn hảo và thị trường cạnh tranh độc quyền là:",
+                options: [
+                    { k: "a", t: "Không có rào cản trong việc gia nhập thị trường" },
+                    { k: "b", t: "Trạng thái cân bằng dài hạn khi lợi nhuận kinh tế bằng 0" },
+                    { k: "c", t: "Cả (a) và (b) đều đúng" },
+                    { k: "d", t: "Cả (a) và (b) đều sai" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c5_20", chapter: "Chương 5",
+                question: "Câu 20. Công suất dư thừa của các hãng cạnh tranh độc quyền được mô tả bởi thực tế là:",
+                options: [
+                    { k: "a", t: "Mỗi hãng đối diện với một đường cầu hoàn toàn co giãn" },
+                    { k: "b", t: "Mỗi hãng xây dựng một nhà máy rất lớn" },
+                    { k: "c", t: "Tồn tại sự khác biệt sản phẩm chút ít, phục vụ mục đích gần như nhau, gây lãng phí nguồn lực tự nhiên quý giá" },
+                    { k: "d", t: "Các hãng sản xuất mức sản lượng nhỏ hơn mức sản lượng có chi phí trung bình tối thiểu (mức sản lượng tại quy mô hiệu quả)" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_21", chapter: "Chương 5",
+                question: "Câu 21. Hãng cạnh tranh độc quyền:",
+                options: [
+                    { k: "a", t: "Luôn thu được lợi nhuận trong cả ngắn hạn và dài hạn" },
+                    { k: "b", t: "Luôn sản xuất với công suất thừa vì không khai thác hết tính kinh tế của quy mô" },
+                    { k: "c", t: "Không gây thiệt hại gì cho xã hội" },
+                    { k: "d", t: "Chỉ đem lại lợi ích cho xã hội vì tạo ra sản phẩm đa dạng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_22", chapter: "Chương 5",
+                question: "Câu 22. Hãng cạnh tranh độc quyền gây ra phần mất không vì:",
+                options: [
+                    { k: "a", t: "Bán sản phẩm với giá bằng chi phí cận biên" },
+                    { k: "b", t: "Bán sản phẩm với giá lớn hơn chi phí cận biên" },
+                    { k: "c", t: "(a) và sản xuất mức sản lượng thấp hơn mức xã hội mong muốn" },
+                    { k: "d", t: "(b) và sản xuất mức sản lượng thấp hơn mức xã hội mong muốn" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_23", chapter: "Chương 5",
+                question: "Câu 23. Quảng cáo là thuộc tính gắn liền với thị trường nào?",
+                options: [
+                    { k: "a", t: "Cạnh tranh hoàn hảo" },
+                    { k: "b", t: "Cạnh tranh độc quyền" },
+                    { k: "c", t: "Độc quyền" },
+                    { k: "d", t: "Độc quyền nhóm" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_24", chapter: "Chương 5",
+                question: "Câu 24. Sự gia nhập của DN mới vào thị trường gây ra ảnh hưởng ngoại hiện:",
+                options: [
+                    { k: "a", t: "Ảnh hưởng đa dạng hóa sản phẩm: tích cực đối với người tiêu dùng" },
+                    { k: "b", t: "Ảnh hưởng đánh cắp thị trường: tiêu cực đối với doanh nghiệp đang tồn tại" },
+                    { k: "c", t: "Cả hai ảnh hưởng trên" },
+                    { k: "d", t: "Không có phương án đúng trong các phương án trên" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c5_25", chapter: "Chương 5",
+                question: "Câu 25. Điểm giống nhau giữa doanh nghiệp cạnh tranh độc quyền và doanh nghiệp độc quyền là:",
+                options: [
+                    { k: "a", t: "Mức sản lượng tối ưu đối với doanh nghiệp nhỏ hơn mức tối ưu của xã hội" },
+                    { k: "b", t: "Doanh nghiệp có sức mạnh thị trường và đều gây ra khoản mất không" },
+                    { k: "c", t: "Mức sản lượng tối ưu tại chi phí biên bằng doanh thu biên" },
+                    { k: "d", t: "Giá bán lớn hơn chi phí biên" },
+                    { k: "e", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_26", chapter: "Chương 5",
+                question: "Câu 1 (ĐQ nhóm). Hãng độc quyền tập đoàn (độc quyền nhóm) có:",
+                options: [
+                    { k: "a", t: "Cản trở xâm nhập bằng 0" },
+                    { k: "b", t: "Cản trở xâm nhập rất nhỏ" },
+                    { k: "c", t: "Cản trở xâm nhập vô cùng lớn" },
+                    { k: "d", t: "Cản trở xâm nhập đáng kể" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_27", chapter: "Chương 5",
+                question: "Câu 2 (ĐQ nhóm). Ngành nào dưới đây là ví dụ điển hình về độc quyền nhóm:",
+                options: [
+                    { k: "a", t: "Ngành sản xuất nước giải khát" },
+                    { k: "b", t: "Ngành sản xuất ô tô" },
+                    { k: "c", t: "Ngành may mặc" },
+                    { k: "d", t: "Ngành gạo" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_28", chapter: "Chương 5",
+                question: "Câu 3 (ĐQ nhóm). Đặc điểm nào dưới đây là của độc quyền nhóm:",
+                options: [
+                    { k: "a", t: "Ngành có một số lượng lớn các hãng" },
+                    { k: "b", t: "Không có rào cản gia nhập ngành" },
+                    { k: "c", t: "Các hãng tương đối lớn so với quy mô của thị trường" },
+                    { k: "d", t: "Các hãng sản xuất các sản phẩm khác biệt hoặc giống nhau" },
+                    { k: "e", t: "(c) và (d)" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_29", chapter: "Chương 5",
+                question: "Câu 4 (ĐQ nhóm). Trong mô hình Cournot về độc quyền nhóm:",
+                options: [
+                    { k: "a", t: "Hai hãng sản xuất sản phẩm giống nhau" },
+                    { k: "b", t: "Chi phí của các hãng giống nhau" },
+                    { k: "c", t: "Hai hãng ra quyết định về mức sản lượng mình sẽ sản xuất cùng một lúc." },
+                    { k: "d", t: "Tất cả đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_30", chapter: "Chương 5",
+                question: "Câu 5 (ĐQ nhóm). Trong mô hình Cournot về độc quyền tập đoàn, điều nào sau đây là sai:",
+                options: [
+                    { k: "a", t: "Hai hãng sản xuất sản phẩm khác nhau" },
+                    { k: "b", t: "Chi phí của các hãng giống nhau" },
+                    { k: "c", t: "Quyết định sản lượng của các hãng được đưa ra vào các thời điểm khác nhau" },
+                    { k: "d", t: "(a) và (b)" },
+                    { k: "e", t: "(a) và (c)" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_31", chapter: "Chương 5",
+                question: "Câu 6 (ĐQ nhóm). Trong mô hình Cournot về độc quyền tập đoàn:",
+                options: [
+                    { k: "a", t: "Các hãng ra quyết định về mức sản lượng của mình cùng một lúc." },
+                    { k: "b", t: "Khi lựa chọn sản lượng của mình, mỗi hãng đều coi sản lượng của đối thủ là cố định." },
+                    { k: "c", t: "Tổng sản lượng của thị trường ở cân bằng Cournot lớn hơn sản lượng cân bằng cấu kết." },
+                    { k: "d", t: "Tất cả đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_32", chapter: "Chương 5",
+                question: "Câu 7 (ĐQ nhóm). Cân bằng Cournot xảy ra:",
+                options: [
+                    { k: "a", t: "Khi một hãng ra quyết định sản lượng trước dựa vào phản ứng của các hãng kia." },
+                    { k: "b", t: "Khi các hãng ra quyết định cùng một lúc và mỗi hãng đều phải tính đến hành động của các hãng kia." },
+                    { k: "c", t: "Khi các hãng ra quyết định theo nguyên tắc MR = MC và không quan tâm các hãng khác hành động như thế nào." },
+                    { k: "d", t: "Cân bằng Cournot xảy ra tại giao điểm của hai đường phản ứng" },
+                    { k: "e", t: "(b) và (d) đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_33", chapter: "Chương 5",
+                question: "Câu 8 (ĐQ nhóm). Các doanh nghiệp độc quyền nhóm hợp tác công khai hình thành nên một tổ chức hoạt động theo phương thức của một doanh nghiệp:",
+                options: [
+                    { k: "a", t: "Cạnh tranh độc quyền" },
+                    { k: "b", t: "Độc quyền hoàn toàn" },
+                    { k: "c", t: "Cạnh tranh hoàn toàn" },
+                    { k: "d", t: "Tất cả các câu trên đều đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_34", chapter: "Chương 5",
+                question: "Câu 9 (ĐQ nhóm). So với trường hợp không cấu kết thì khi các DN độc quyền nhóm cấu kết công khai với nhau:",
+                options: [
+                    { k: "a", t: "Sản lượng sản xuất sẽ tăng, giá bán sẽ giảm" },
+                    { k: "b", t: "Sản lượng sản xuất sẽ giảm, giá bán sẽ tăng" },
+                    { k: "c", t: "(a) và lợi nhuận sẽ giảm" },
+                    { k: "d", t: "(b) và lợi nhuận sẽ tăng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_35", chapter: "Chương 5",
+                question: "Câu 10 (ĐQ nhóm). So với trường hợp cấu kết thì khi các DN độc quyền nhóm không cấu kết với nhau:",
+                options: [
+                    { k: "a", t: "Sản lượng sản xuất sẽ tăng, giá bán sẽ giảm" },
+                    { k: "b", t: "Sản lượng sản xuất sẽ giảm, giá bán sẽ tăng" },
+                    { k: "c", t: "(a) và lợi nhuận sẽ giảm" },
+                    { k: "d", t: "(b) và lợi nhuận sẽ tăng" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c5_36", chapter: "Chương 5",
+                question: "Câu 11 (ĐQ nhóm). Trong mô hình Cournot, khi các DN trong thị trường độc quyền nhóm không cấu kết với nhau thì:",
+                options: [
+                    { k: "a", t: "Lợi nhuận mà mỗi doanh nghiệp đạt được là lớn nhất." },
+                    { k: "b", t: "Sẽ không có sự ảnh hưởng lẫn nhau giữa các doanh nghiệp trong cùng thị trường." },
+                    { k: "c", t: "Chắc chắn thua lỗ." },
+                    { k: "d", t: "Mỗi doanh nghiệp sẽ hành động theo nguyên tắc tối đa lợi ích cho chính mình song mức lợi nhuận thu được không lớn bằng mức lợi nhuận có được khi cấu kết." }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_37", chapter: "Chương 5",
+                question: "Câu 12 (ĐQ nhóm). Trong mô hình Stackelberg về độc quyền tập đoàn:",
+                options: [
+                    { k: "a", t: "Một hãng ra quyết định về mức sản lượng sản xuất của mình trước." },
+                    { k: "b", t: "Hai hãng ra quyết định sản xuất cùng một lúc" },
+                    { k: "c", t: "Hai hãng sản xuất sản phẩm giống nhau" },
+                    { k: "d", t: "Chi phí của các hãng giống nhau" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c5_38", chapter: "Chương 5",
+                question: "Câu 13 (ĐQ nhóm). Trong mô hình Stackelberg, điều nào sau đây đúng:",
+                options: [
+                    { k: "a", t: "Người đi sau ra quyết định về mức sản lượng của mình, cho rằng mức sản lượng đó không có ảnh hưởng gì đến mức sản lượng của đối thủ." },
+                    { k: "b", t: "Một hãng đóng vai trò người đi trước, một hãng đóng vai trò người đi sau." },
+                    { k: "c", t: "Người đi trước ra quyết định về sản lượng của mình, cho rằng mức sản lượng đó không bị ảnh hưởng của mức sản lượng của đối thủ, nhưng lại có ảnh hưởng đến sản lượng của đối thủ." }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c5_39", chapter: "Chương 5",
+                question: "Câu 14 (ĐQ nhóm). Trạng thái cân bằng Stackelberg xảy ra khi:",
+                options: [
+                    { k: "a", t: "Các hãng ra quyết định một cách đồng thời." },
+                    { k: "b", t: "Các hãng ra quyết định cùng một lúc và mỗi hãng đều phải tính đến hành động của các hãng kia." },
+                    { k: "c", t: "Các hãng ra quyết định theo nguyên tắc MR = MC và không quan tâm các hãng khác hành động như thế nào." },
+                    { k: "d", t: "Một hãng ra quyết định sản lượng trước dựa vào phản ứng của các hãng kia." }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c5_40", chapter: "Chương 5",
+                question: "Câu 15 (ĐQ nhóm). Khi 2 hãng ra quyết định sản lượng một cách đồng thời có tính đến phản ứng của hãng kia thì hai hãng đang quyết định theo mô hình:",
+                options: [
+                    { k: "a", t: "Cournot" },
+                    { k: "b", t: "Stackelberg" },
+                    { k: "c", t: "Cạnh tranh giá cả" },
+                    { k: "d", t: "Tất cả các đáp án trên đều đúng" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c5_41", chapter: "Chương 5",
+                question: "Câu 16 (ĐQ nhóm). Khi một hãng đưa ra quyết định sản lượng trước rồi hãng kia đưa ra sau thì 2 hãng đang quyết định theo mô hình:",
+                options: [
+                    { k: "a", t: "Cournot" },
+                    { k: "b", t: "Stackelberg" },
+                    { k: "c", t: "Cạnh tranh giá cả" },
+                    { k: "d", t: "Tất cả các đáp án trên đều đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_42", chapter: "Chương 5",
+                question: "Câu 17 (ĐQ nhóm). Trong mô hình Cournot, cân bằng Cournot cho biết mức sản lượng của mỗi hãng được xác định thông qua hành vi:",
+                options: [
+                    { k: "a", t: "Các hãng cấu kết với nhau" },
+                    { k: "b", t: "Các hãng không cấu kết với nhau và mỗi hãng phải xem xét hành động của hãng kia" },
+                    { k: "c", t: "Một hãng đưa ra quyết định trước, một hãng đưa ra quyết định sau" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_43", chapter: "Chương 5",
+                question: "Câu 18 (ĐQ nhóm). Khi sản phẩm của các doanh nghiệp trong thị trường độc quyền nhóm có sự phân biệt nhau (khác nhau) thì các doanh nghiệp sẽ cạnh tranh với nhau bằng:",
+                options: [
+                    { k: "a", t: "Sản lượng" },
+                    { k: "b", t: "Giá cả" },
+                    { k: "c", t: "Cả hai biện pháp trên" },
+                    { k: "d", t: "Không biện pháp nào đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c5_44", chapter: "Chương 5",
+                question: "Câu 19 (ĐQ nhóm). Trong trường hợp các hãng trong thị trường độc quyền nhóm cạnh tranh với nhau bằng giá thì điều nào sau đây đúng:",
+                options: [
+                    { k: "a", t: "Sản phẩm của các hãng có sự khác nhau" },
+                    { k: "b", t: "Mỗi hãng xác định giá của mình trên cơ sở tính đến phản ứng của các đối thủ cạnh tranh." },
+                    { k: "c", t: "Các doanh nghiệp cũng có thể cấu kết hoặc không cấu kết với nhau" },
+                    { k: "d", t: "Các quyết định sản xuất của các hãng được đưa ra cũng dựa trên mô hình Cournot" },
+                    { k: "e", t: "Tất cả đều đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c5_45", chapter: "Chương 5",
+                question: "Câu 20 (ĐQ nhóm). Một điểm khác biệt giữa độc quyền tập đoàn và cạnh tranh độc quyền là:",
+                options: [
+                    { k: "a", t: "Ngành độc quyền tập đoàn có ít hãng hơn so với cạnh tranh độc quyền" },
+                    { k: "b", t: "Trong độc quyền tập đoàn, sản phẩm giữa các hãng có chút ít sự khác biệt còn trong cạnh tranh độc quyền sản phẩm giữa các hãng là giống hệt nhau" },
+                    { k: "c", t: "Cạnh tranh độc quyền có rào cản gia nhập còn độc quyền tập đoàn thì không" },
+                    { k: "d", t: "Ngành cạnh tranh độc quyền có số lượng hãng ít hơn ngành độc quyền tập đoàn" }
+                ],
+                correct: ["a"]
+            },
+
+            // ================= CHƯƠNG 6 =================
+            {
+                id: "c6_1", chapter: "Chương 6",
+                question: "Câu 1. Cầu lao động của doanh nghiệp:",
+                options: [
+                    { k: "a", t: "Hoạt động tuân theo quy luật cung cầu" },
+                    { k: "b", t: "Hoạt động theo quy định của chính phủ" },
+                    { k: "c", t: "Không tồn tại trong kinh tế thị trường" },
+                    { k: "d", t: "Tất cả đều sai" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c6_2", chapter: "Chương 6",
+                question: "Câu 2. Cầu lao động được gọi là:",
+                options: [
+                    { k: "a", t: "Cầu xác định" },
+                    { k: "b", t: "Cầu thứ phát (cầu phái sinh, cầu dẫn xuất hay cầu gián tiếp)" },
+                    { k: "c", t: "Cầu trực tiếp" },
+                    { k: "d", t: "Cầu không thể thỏa mãn" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c6_3", chapter: "Chương 6",
+                question: "Câu 3. Đường cầu lao động của doanh nghiệp cho biết:",
+                options: [
+                    { k: "a", t: "Mối quan hệ giữa mức tiền lương và số lao động được thuê." },
+                    { k: "b", t: "Khi tiền lương cao, số lao động được thuê sẽ thấp và ngược lại." },
+                    { k: "c", t: "Dốc xuống về bên phải theo quy luật cầu" },
+                    { k: "d", t: "Tất cả các đáp án trên đều đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c6_4", chapter: "Chương 6",
+                question: "Câu 4. Một doanh nghiệp cạnh tranh hoàn hảo phải quyết định điều nào sau đây:",
+                options: [
+                    { k: "a", t: "Số lượng sản phẩm cần sản xuất để tối đa hóa lợi nhuận" },
+                    { k: "b", t: "Số lượng lao động cần thuê để tối đa hóa lợi nhuận" },
+                    { k: "c", t: "(a) và Giá bán hàng hóa" },
+                    { k: "d", t: "(b) và Tiền lương trả cho người lao động" },
+                    { k: "e", t: "(a) và (b) đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c6_5", chapter: "Chương 6",
+                question: "Câu 5. Giá trị sản phẩm cận biên của lao động là:",
+                options: [
+                    { k: "a", t: "Tiền lương trả cho người lao động" },
+                    { k: "b", t: "Doanh thu mà một người lao động thuê thêm đóng góp cho doanh nghiệp" },
+                    { k: "c", t: "Lợi nhuận mà một người lao động thuê thêm đóng góp cho doanh nghiệp" },
+                    { k: "d", t: "Tất cả các đáp án trên đều đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c6_6", chapter: "Chương 6",
+                question: "Câu 6. Một DN sẽ có giá trị sản phẩm cận biên của lao động là:",
+                options: [
+                    { k: "a", t: "Số lượng sản phẩm mà người lao động mới đóng góp cho doanh nghiệp nhân với giá thị trường của sản phẩm" },
+                    { k: "b", t: "Sản phẩm cận biên của lao động nhân với giá bán sản phẩm" },
+                    { k: "c", t: "Doanh thu cận biên nhân với sản phẩm cận biên của lao động" },
+                    { k: "d", t: "(a) và (b) đúng" },
+                    { k: "e", t: "(b) và (c) đúng" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c6_7", chapter: "Chương 6",
+                question: "Câu 7. Đường cầu lao động của một doanh nghiệp cạnh tranh là:",
+                options: [
+                    { k: "a", t: "Đường giá trị sản phẩm cận biên của lao động" },
+                    { k: "b", t: "Đường sản phẩm trung bình của lao động." },
+                    { k: "c", t: "Đường sản phẩm cận biên của lao động." },
+                    { k: "d", t: "Không có phương án đúng trong các phương án trên" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c6_8", chapter: "Chương 6",
+                question: "Câu 8. Đối với doanh nghiệp, lợi nhuận biên khi thuê thêm một lao động bằng:",
+                options: [
+                    { k: "a", t: "Doanh thu mà người lao động thuê thêm đóng góp cho doanh nghiệp trừ đi tiền lương trả cho người lao động đó." },
+                    { k: "b", t: "Tổng doanh thu của doanh nghiệp trừ đi tiền lương trả cho người lao động" },
+                    { k: "c", t: "(a) và (b) đều đúng" },
+                    { k: "d", t: "(a) và (b) đều sai" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c6_9", chapter: "Chương 6",
+                question: "Câu 9. Khi thuê lao động, hãng theo đuổi mục tiêu:",
+                options: [
+                    { k: "a", t: "Tối đa hóa lợi nhuận" },
+                    { k: "b", t: "Tối đa hóa doanh thu" },
+                    { k: "c", t: "Tối thiểu hóa chi phí" },
+                    { k: "d", t: "Tối đa hóa thị phần" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c6_10", chapter: "Chương 6",
+                question: "Câu 10. Để tối đa hóa lợi nhuận, doanh nghiệp cạnh tranh sẽ thuê lao động khi:",
+                options: [
+                    { k: "a", t: "Doanh thu sản phẩm biên của lao động bằng mức tiền lương mà doanh nghiệp bỏ ra để thuê thêm số đơn vị lao động" },
+                    { k: "b", t: "Doanh thu sản phẩm biên của lao động lớn hơn mức tiền lương mà doanh nghiệp bỏ ra để thuê thêm số đơn vị lao động" },
+                    { k: "c", t: "Giá trị sản phẩm cận biên của lao động bằng với mức tiền lương mà doanh nghiệp bỏ ra để thuê thêm số đơn vị lao động." },
+                    { k: "d", t: "(a) và (b) đúng" },
+                    { k: "e", t: "(a) và (c) đúng" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c6_11", chapter: "Chương 6",
+                question: "Câu 11. Để tối đa hóa lợi nhuận doanh nghiệp cạnh tranh sẽ thuê lao động khi:",
+                options: [
+                    { k: "a", t: "Giá trị sản phẩm cận biên của lao động = tiền lương" },
+                    { k: "b", t: "Giá trị sản phẩm cận biên của lao động > tiền lương" },
+                    { k: "c", t: "Giá trị sản phẩm cận biên của lao động < tiền lương" },
+                    { k: "d", t: "Giá trị sản phẩm cận biên của lao động = 0" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c6_12", chapter: "Chương 6",
+                question: "Câu 12. Một DNCT có giá trị sản phẩm cận biên của lao động lớn hơn tiền lương (VMPL > W), để tối đa hóa lợi nhuận DN sẽ:",
+                options: [
+                    { k: "a", t: "Tăng tiền lương" },
+                    { k: "b", t: "Giảm tiền lương" },
+                    { k: "c", t: "Thuê thêm lao động" },
+                    { k: "d", t: "Giảm bớt lao động" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c6_13", chapter: "Chương 6",
+                question: "Câu 13. Một doanh nghiệp cạnh tranh khi tăng thuê lao động thì lợi nhuận bị giảm, có nghĩa là:",
+                options: [
+                    { k: "a", t: "VMPL > W" },
+                    { k: "b", t: "VMPL < W" },
+                    { k: "c", t: "VMPL = W" },
+                    { k: "d", t: "Không có phương án đúng" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c6_14", chapter: "Chương 6",
+                question: "Câu 14. Yếu tố nào sau đây làm dịch chuyển đường cầu lao động của thị trường:",
+                options: [
+                    { k: "a", t: "Giá sản phẩm" },
+                    { k: "b", t: "Công nghệ" },
+                    { k: "c", t: "Cung về các nhân tố sản xuất khác." },
+                    { k: "d", t: "Tất cả các yếu tố trên" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c6_15", chapter: "Chương 6",
+                question: "Câu 15. Giả định đường cầu sản phẩm không đổi, khi giá sản phẩm giảm xuống:",
+                options: [
+                    { k: "a", t: "Đường giá trị sản phẩm cận biên của lao động đối với doanh nghiệp sẽ dịch chuyển sang bên phải." },
+                    { k: "b", t: "Đường giá trị sản phẩm cận biên của lao động đối với doanh nghiệp sẽ dịch chuyển sang bên trái." },
+                    { k: "c", t: "Đường giá trị sản phẩm cận biên của lao động đối với doanh nghiệp sẽ không dịch chuyển." },
+                    { k: "d", t: "Tất cả các phương án trên đều sai." }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c6_16", chapter: "Chương 6",
+                question: "Câu 16. Nếu giá sản phẩm giảm (các yếu tố khác không đổi) một DNCT sẽ thuê:",
+                options: [
+                    { k: "a", t: "Ít lao động hơn làm cho sản phẩm cận biên của lao động tăng" },
+                    { k: "b", t: "Ít lao động hơn làm cho đường cầu lao động của DN dịch chuyển sang trái" },
+                    { k: "c", t: "Nhiều lao động hơn làm cho sản phẩm cận biên của lao động tăng" },
+                    { k: "d", t: "Nhiều lao động hơn làm cho đường cầu lao động của DN dịch chuyển sang phải" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c6_17", chapter: "Chương 6",
+                question: "Câu 17. Khi tiền lương tăng, cung lao động giảm là do:",
+                options: [
+                    { k: "a", t: "Hiệu ứng thu nhập" },
+                    { k: "b", t: "Hiệu ứng thay thế" },
+                    { k: "c", t: "Hiệu ứng cầu" },
+                    { k: "d", t: "Hiệu ứng giá" }
+                ],
+                correct: ["a"]
+            },
+            {
+                id: "c6_18", chapter: "Chương 6",
+                question: "Câu 18. Khi tiền lương tăng, cung lao động tăng là do:",
+                options: [
+                    { k: "a", t: "Hiệu ứng thu nhập" },
+                    { k: "b", t: "Hiệu ứng thay thế" },
+                    { k: "c", t: "Hiệu ứng cầu" },
+                    { k: "d", t: "Hiệu ứng giá" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c6_19", chapter: "Chương 6",
+                question: "Câu 19. Khi tiền lương tăng lên, ảnh hưởng thay thế sẽ làm cho hộ gia đình:",
+                options: [
+                    { k: "a", t: "Đòi hỏi mức tiền lương cao hơn" },
+                    { k: "b", t: "Tăng số giờ nghỉ ngơi và giảm số giờ lao động" },
+                    { k: "c", t: "Tăng số giờ lao động và giảm số giờ nghỉ ngơi" },
+                    { k: "d", t: "Không có đáp án đúng trong các đáp án trên" }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c6_20", chapter: "Chương 6",
+                question: "Câu 20. Đường cung lao động cá nhân:",
+                options: [
+                    { k: "a", t: "Luôn là một đường dốc lên" },
+                    { k: "b", t: "Được xác định bởi luật cung" },
+                    { k: "c", t: "Do các hãng thuê lao động quyết định" },
+                    { k: "d", t: "Là đường cong ban đầu dốc lên rồi vòng về phía sau" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c6_21", chapter: "Chương 6",
+                question: "Câu 21. Đường Cung lao động của thị trường dịch chuyển là do yếu tố nào:",
+                options: [
+                    { k: "a", t: "Công nghệ" },
+                    { k: "b", t: "Thị hiếu hay thái độ đối với lao động" },
+                    { k: "c", t: "Cơ hội việc làm" },
+                    { k: "d", t: "Sự di cư và nhập cư" },
+                    { k: "e", t: "Tất cả đều đúng ngoại trừ (a)" }
+                ],
+                correct: ["e"]
+            },
+            {
+                id: "c6_22", chapter: "Chương 6",
+                question: "Câu 22. Thị trường lao động của một ngành có sự nhập cư của người lao động mới tăng thêm, sẽ làm cho:",
+                options: [
+                    { k: "a", t: "Đường cung lao động của ngành này dịch chuyển sang trái" },
+                    { k: "b", t: "Đường cung lao động của ngành này dịch chuyển sang phải" },
+                    { k: "c", t: "Đường cầu lao động của ngành này dịch chuyển sang trái" },
+                    { k: "d", t: "Đường cầu lao động của ngành này dịch chuyển sang phải" }
+                ],
+                correct: ["b"]
+            },
+            {
+                id: "c6_23", chapter: "Chương 6",
+                question: "Câu 23. Giả sử chính phủ Việt Nam áp dụng thành công chính sách thu hút Việt kiều có trình độ về công nghệ thông tin về nước, thì:",
+                options: [
+                    { k: "a", t: "Đường cung lao động của ngành công nghệ thông tin Việt Nam sẽ dịch chuyển sang bên trái" },
+                    { k: "b", t: "Tạo di chuyển dọc trên đường cung của ngành công nghệ thông tin Việt Nam" },
+                    { k: "c", t: "Đường cung lao động của ngành công nghệ thông tin Việt Nam sẽ dịch chuyển sang bên phải" },
+                    { k: "d", t: "Đường cầu lao động của ngành công nghệ thông tin Việt Nam sẽ dịch chuyển sang bên phải." }
+                ],
+                correct: ["c"]
+            },
+            {
+                id: "c6_24", chapter: "Chương 6",
+                question: "Câu 24. Khi giá sản phẩm X trên thị trường tăng (các yếu tố khác không đổi) thì:",
+                options: [
+                    { k: "a", t: "Đường cung lao động của thị trường này dịch chuyển sang trái" },
+                    { k: "b", t: "Đường cung lao động của thị trường này dịch chuyển sang phải" },
+                    { k: "c", t: "Đường cầu lao động của thị trường này dịch chuyển sang trái" },
+                    { k: "d", t: "Đường cầu lao động của thị trường này dịch chuyển sang phải" }
+                ],
+                correct: ["d"]
+            },
+            {
+                id: "c6_25", chapter: "Chương 6",
+                question: "Câu 25. Điều nào sau đây là đúng:",
+                options: [
+                    { k: "a", t: "Đường cầu về đất đai chính là đường giá trị sản phẩm cận biên của đất đai" },
+                    { k: "b", t: "Đường cầu về tư bản chính là đường giá trị sản phẩm cận biên của tư bản" },
+                    { k: "c", t: "Để tối đa hóa lợi nhuận, DNCT sẽ thuê thêm đất đai khi giá trị sản phẩm cận biên của đất đai bằng giá thuê đất" },
+                    { k: "d", t: "Để tối đa hóa lợi nhuận, DNCT sẽ thuê tư bản khi giá trị sản phẩm cận biên của tư bản bằng giá thuê tư bản" },
+                    { k: "e", t: "Tất cả các phương án trên đều đúng" }
+                ],
+                correct: ["e"]
+            },
+
+            // ================= CUỐI KÌ =================
+            {
+                id: "ck_1", chapter: "Cuối kì",
+                question: "Câu 1. Một doanh nghiệp trong thị trường cạnh tranh hoàn hảo có hàm tổng chi phí TC = 100q² + 50q + 9. Khi giá bán trên thị trường là 70 thì doanh nghiệp nên hành động thế nào để có lợi nhất:",
+                options: [
+                    { k: "a", t: "Tiếp tục sản xuất vì đang có lãi." },
+                    { k: "b", t: "Tiếp tục sản xuất để tối thiểu thua lỗ." },
+                    { k: "c", t: "Tiếp tục sản xuất vì đang hòa vốn." },
+                    { k: "d", t: "Tạm dừng sản xuất vì thua lỗ." }
+                ],
+                // Giải: MC = 200q + 50 = 70 => q = 0.1. AVC(0.1) = 100(0.1)+50 = 60 < P=70.
+                // AC(0.1) = 60 + 9/0.1 = 150 > P=70 => Lỗ nhưng P > AVC_min nên tiếp tục sản xuất để tối thiểu thua lỗ.
+                correct: ["b"]
+            }
+        ];
+
+        // Khởi tạo trạng thái lưu trữ cục bộ (LocalStorage)
+        const STORAGE_KEY_MAIN = 'vimo2025_main_progress';
+        const STORAGE_KEY_WRONG = 'vimo2025_wrong_ids';
+
+        let state = {
+            mode: 'main', // 'main' | 'wrong'
+            activeChapter: 'Tất cả',
+            searchQuery: '',
+            // mainAnswers: { [questionId]: { selected: ['a'], isCorrect: boolean } }
+            mainAnswers: JSON.parse(localStorage.getItem(STORAGE_KEY_MAIN) || '{}'),
+            // wrongIds: mảng chứa ID các câu đang bị sai
+            wrongIds: JSON.parse(localStorage.getItem(STORAGE_KEY_WRONG) || '[]'),
+            // Lưu tạm đáp án đang chọn của câu nhiều đáp án
+            pendingMulti: {}
+        };
+
+        // Lưu state vào LocalStorage
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY_MAIN, JSON.stringify(state.mainAnswers));
+            localStorage.setItem(STORAGE_KEY_WRONG, JSON.stringify(state.wrongIds));
+        }
+
+        // Lấy danh sách chương duy nhất
+        const chapters = ['Tất cả', ...new Set(quizData.map(q => q.chapter))];
+
+        // Render nút lọc chương
+        function renderChapterFilters() {
+            const container = document.getElementById('chapterFilters');
+            container.innerHTML = chapters.map(ch => {
+                const isActive = state.activeChapter === ch;
+                const count = ch === 'Tất cả' ? quizData.length : quizData.filter(q => q.chapter === ch).length;
+                return `
+                    <button onclick="selectChapter('${ch}')"
+                        class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border ${
+                            isActive
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+                        }">
+                        ${ch} <span class="ml-1 opacity-75">(${count})</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Chọn chương
+        function selectChapter(chapter) {
+            state.activeChapter = chapter;
+            renderChapterFilters();
+            renderQuestions();
+        }
+
+        // Tìm kiếm
+        function handleSearch() {
+            state.searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            renderQuestions();
+        }
+
+        // Chuyển đổi chế độ giữa Luyện tập chính và Sửa câu sai
+        function switchMode(newMode) {
+            state.mode = newMode;
+            const tabMain = document.getElementById('tabMain');
+            const tabWrong = document.getElementById('tabWrong');
+            const mainControls = document.getElementById('mainControls');
+            const wrongControls = document.getElementById('wrongControls');
+
+            if (newMode === 'main') {
+                tabMain.className = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm";
+                tabWrong.className = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                mainControls.classList.remove('hidden');
+                wrongControls.classList.add('hidden');
+            } else {
+                tabWrong.className = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-rose-700 shadow-sm";
+                tabMain.className = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                mainControls.classList.add('hidden');
+                wrongControls.classList.remove('hidden');
+            }
+            renderQuestions();
+        }
+
+        // Kiểm tra đáp án câu hỏi
+        function checkAnswer(qId, selectedArr) {
+            const q = quizData.find(item => item.id === qId);
+            if (!q) return;
+
+            const sortedSelected = [...selectedArr].sort();
+            const sortedCorrect = [...q.correct].sort();
+            const isCorrect = sortedSelected.length === sortedCorrect.length &&
+                              sortedSelected.every((val, idx) => val === sortedCorrect[idx]);
+
+            if (state.mode === 'main') {
+                // Cập nhật kết quả phần chính
+                state.mainAnswers[qId] = {
+                    selected: sortedSelected,
+                    isCorrect: isCorrect
+                };
+
+                // Nếu trả lời sai ở phần chính, thêm vào danh sách câu sai (nếu chưa có)
+                if (!isCorrect && !state.wrongIds.includes(qId)) {
+                    state.wrongIds.push(qId);
+                    showToast('Đã thêm câu này vào mục Sửa câu sai!', 'rose');
+                }
+                saveState();
+                updateBadgesAndStats();
+                renderSingleCard(qId);
+            } else {
+                // CHẾ ĐỘ SỬA CÂU SAI: Không ảnh hưởng đến state.mainAnswers
+                if (isCorrect) {
+                    // Đã sửa đúng -> Xóa khỏi danh sách câu sai
+                    state.wrongIds = state.wrongIds.filter(id => id !== qId);
+                    delete state.pendingMulti[qId];
+                    saveState();
+                    updateBadgesAndStats();
+                    showToast('Chính xác! Câu hỏi đã được xóa khỏi danh sách câu sai.', 'emerald');
+                    
+                    // Hiệu ứng biến mất mượt mà
+                    const cardEl = document.getElementById(`card-${qId}`);
+                    if (cardEl) {
+                        cardEl.style.transition = 'all 0.35s ease';
+                        cardEl.style.opacity = '0';
+                        cardEl.style.transform = 'scale(0.96)';
+                        setTimeout(() => renderQuestions(), 350);
+                    } else {
+                        renderQuestions();
+                    }
+                } else {
+                    // Vẫn làm sai trong mục sửa lỗi
+                    showToast('Vẫn chưa chính xác! Hãy thử chọn lại nhé.', 'rose');
+                    const cardEl = document.getElementById(`card-${qId}`);
+                    if (cardEl) {
+                        // Nháy đỏ nhẹ các nút đã chọn sai
+                        sortedSelected.forEach(k => {
+                            const btn = cardEl.querySelector(`[data-opt="${k}"]`);
+                            if (btn) {
+                                btn.classList.add('!bg-rose-50', '!border-rose-400', '!text-rose-800');
+                                setTimeout(() => {
+                                    btn.classList.remove('!bg-rose-50', '!border-rose-400', '!text-rose-800');
+                                }, 800);
+                            }
+                        });
+                    }
+                }
+            }
+        }
+
+        // Xử lý khi bấm chọn 1 đáp án
+        function handleOptionClick(qId, optKey) {
+            const q = quizData.find(item => item.id === qId);
+            if (!q) return;
+
+            if (q.multiple) {
+                // Câu hỏi nhiều đáp án: bật/tắt chọn
+                if (!state.pendingMulti[qId]) {
+                    state.pendingMulti[qId] = [];
+                }
+                const arr = state.pendingMulti[qId];
+                const idx = arr.indexOf(optKey);
+                if (idx > -1) arr.splice(idx, 1);
+                else arr.push(optKey);
+                renderSingleCard(qId);
+            } else {
+                // Câu hỏi 1 đáp án: chấm ngay lập tức
+                checkAnswer(qId, [optKey]);
+            }
+        }
+
+        // Xử lý nút "Kiểm tra đáp án" cho câu hỏi nhiều đáp án
+        function submitMultiple(qId) {
+            const selected = state.pendingMulti[qId] || [];
+            if (selected.length === 0) {
+                showToast('Vui lòng chọn ít nhất một đáp án!', 'slate');
+                return;
+            }
+            checkAnswer(qId, selected);
+        }
+
+        // Cập nhật số lượng trên Badge và thanh thống kê
+        function updateBadgesAndStats() {
+            document.getElementById('mainTotalBadge').textContent = quizData.length;
+            document.getElementById('wrongCountBadge').textContent = state.wrongIds.length;
+
+            const filtered = getFilteredQuestions();
+            let answered = 0, correct = 0, wrong = 0;
+            filtered.forEach(q => {
+                const ans = state.mainAnswers[q.id];
+                if (ans) {
+                    answered++;
+                    if (ans.isCorrect) correct++;
+                    else wrong++;
+                }
+            });
+
+            document.getElementById('statFilteredTotal').textContent = filtered.length;
+            document.getElementById('statAnswered').textContent = answered;
+            document.getElementById('statCorrect').textContent = correct;
+            document.getElementById('statWrong').textContent = wrong;
+
+            const btnClearWrong = document.getElementById('btnClearWrong');
+            if (btnClearWrong) {
+                btnClearWrong.style.display = state.wrongIds.length > 0 ? 'flex' : 'none';
+            }
+        }
+
+        // Lọc danh sách câu hỏi hiện tại
+        function getFilteredQuestions() {
+            if (state.mode === 'wrong') {
+                return quizData.filter(q => state.wrongIds.includes(q.id));
+            }
+            return quizData.filter(q => {
+                const matchChapter = state.activeChapter === 'Tất cả' || q.chapter === state.activeChapter;
+                const matchSearch = !state.searchQuery ||
+                    q.question.toLowerCase().includes(state.searchQuery) ||
+                    q.options.some(o => o.t.toLowerCase().includes(state.searchQuery));
+                return matchChapter && matchSearch;
+            });
+        }
+
+        // Tạo HTML cho 1 thẻ câu hỏi
+        function buildCardHTML(q) {
+            const isMain = state.mode === 'main';
+            const ans = isMain ? state.mainAnswers[q.id] : null;
+            const pending = state.pendingMulti[q.id] || [];
+
+            const optionsHTML = q.options.map(opt => {
+                let classes = "w-full text-left p-3.5 rounded-xl border text-sm sm:text-base transition-all flex items-start gap-3 ";
+                let iconHTML = "";
+
+                if (isMain && ans) {
+                    const isSelected = ans.selected.includes(opt.k);
+                    const isCorrectOpt = q.correct.includes(opt.k);
+
+                    if (isCorrectOpt) {
+                        classes += "bg-emerald-50 border-emerald-500 text-emerald-900 font-medium";
+                        iconHTML = `<span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold mt-0.5">✓</span>`;
+                    } else if (isSelected && !isCorrectOpt) {
+                        classes += "bg-rose-50 border-rose-400 text-rose-900";
+                        iconHTML = `<span class="shrink-0 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-bold mt-0.5">✕</span>`;
+                    } else {
+                        classes += "bg-slate-50 border-slate-200 text-slate-500 opacity-75";
+                        iconHTML = `<span class="shrink-0 w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold uppercase mt-0.5">${opt.k}</span>`;
+                    }
+                } else {
+                    const isPendingSelected = q.multiple && pending.includes(opt.k);
+                    if (isPendingSelected) {
+                        classes += "bg-indigo-50 border-indigo-500 text-indigo-900 font-medium shadow-sm";
+                        iconHTML = `<span class="shrink-0 w-6 h-6 rounded-md bg-indigo-600 text-white flex items-center justify-center text-xs font-bold uppercase mt-0.5">${opt.k}</span>`;
+                    } else {
+                        classes += "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-indigo-300 cursor-pointer";
+                        iconHTML = `<span class="shrink-0 w-6 h-6 ${q.multiple ? 'rounded-md' : 'rounded-full'} bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold uppercase mt-0.5">${opt.k}</span>`;
+                    }
+                }
+
+                return `
+                    <button type="button" data-opt="${opt.k}" onclick="handleOptionClick('${q.id}', '${opt.k}')" class="${classes}">
+                        ${iconHTML}
+                        <span class="leading-relaxed">${opt.t}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Nút nộp cho câu hỏi nhiều đáp án
+            let multiSubmitHTML = '';
+            if (q.multiple && (!isMain || !ans)) {
+                multiSubmitHTML = `
+                    <div class="mt-3 flex justify-end">
+                        <button onclick="submitMultiple('${q.id}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm">
+                            Kiểm tra đáp án (${pending.length} đã chọn)
+                        </button>
+                    </div>
+                `;
+            }
+
+            // Nhãn trạng thái câu hỏi
+            let statusBadge = '';
+            if (isMain && ans) {
+                statusBadge = ans.isCorrect
+                    ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700">Đúng</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700">Sai (Đã lưu)</span>`;
+            } else if (!isMain) {
+                statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700">Cần sửa</span>`;
+            }
+
+            return `
+                <div id="card-${q.id}" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow fade-in">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">${q.chapter}</span>
+                            ${q.multiple ? `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Chọn nhiều đáp án</span>` : ''}
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <h3 class="text-base sm:text-lg font-semibold text-slate-900 mb-4 leading-relaxed">${q.question}</h3>
+                    <div class="flex flex-col gap-2.5">
+                        ${optionsHTML}
+                    </div>
+                    ${multiSubmitHTML}
+                    ${isMain && ans && !ans.isCorrect ? `
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span>Đáp án đúng: <strong class="text-emerald-700 uppercase">${q.correct.join(', ')}</strong></span>
+                            <button onclick="retrySingleMain('${q.id}')" class="text-indigo-600 hover:underline font-semibold">Làm lại câu này</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Làm lại 1 câu ở phần chính
+        function retrySingleMain(qId) {
+            delete state.mainAnswers[qId];
+            delete state.pendingMulti[qId];
+            saveState();
+            updateBadgesAndStats();
+            renderSingleCard(qId);
+        }
+
+        // Render lại duy nhất 1 thẻ câu hỏi để tối ưu hiệu năng
+        function renderSingleCard(qId) {
+            const q = quizData.find(item => item.id === qId);
+            const cardEl = document.getElementById(`card-${qId}`);
+            if (q && cardEl) {
+                cardEl.outerHTML = buildCardHTML(q);
+            }
+        }
+
+        // Render toàn bộ danh sách câu hỏi
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            const emptyState = document.getElementById('emptyState');
+            const list = getFilteredQuestions();
+
+            updateBadgesAndStats();
+
+            if (list.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                if (state.mode === 'wrong') {
+                    document.getElementById('emptyTitle').textContent = "Tuyệt vời! Không có câu sai nào";
+                    document.getElementById('emptyDesc').textContent = "Bạn chưa làm sai câu nào hoặc đã sửa xong tất cả các câu sai. Hãy quay lại phần luyện tập chính để tiếp tục nhé!";
+                } else {
+                    document.getElementById('emptyTitle').textContent = "Không tìm thấy câu hỏi phù hợp";
+                    document.getElementById('emptyDesc').textContent = "Thử thay đổi từ khóa tìm kiếm hoặc chọn chương khác nhé.";
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = list.map(q => buildCardHTML(q)).join('');
+        }
+
+        // Reset tiến độ phần chính
+        function resetMainProgress() {
+            openConfirmModal(
+                'Làm lại phần chính?',
+                'Toàn bộ trạng thái đúng/sai ở phần Luyện tập chính sẽ được đặt lại. Danh sách câu sai ở mục riêng vẫn được giữ nguyên.',
+                () => {
+                    state.mainAnswers = {};
+                    state.pendingMulti = {};
+                    saveState();
+                    renderQuestions();
+                    showToast('Đã đặt lại phần Luyện tập chính.', 'indigo');
+                }
+            );
+        }
+
+        // Xóa tất cả câu sai
+        function clearAllWrong() {
+            openConfirmModal(
+                'Xóa tất cả câu sai?',
+                'Danh sách câu cần sửa sẽ được làm trống hoàn toàn (không ảnh hưởng đến phần Luyện tập chính).',
+                () => {
+                    state.wrongIds = [];
+                    saveState();
+                    renderQuestions();
+                    showToast('Đã xóa sạch danh sách câu sai.', 'emerald');
+                }
+            );
+        }
+
+        // Toast thông báo
+        let toastTimer = null;
+        function showToast(msg, color = 'slate') {
+            const toast = document.getElementById('toast');
+            const content = document.getElementById('toastContent');
+            const msgEl = document.getElementById('toastMessage');
+
+            const bgMap = {
+                emerald: 'bg-emerald-600',
+                rose: 'bg-rose-600',
+                indigo: 'bg-indigo-600',
+                slate: 'bg-slate-800'
+            };
+
+            content.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${bgMap[color] || 'bg-slate-800'}`;
+            msgEl.textContent = msg;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // Modal xác nhận
+        let confirmCallback = null;
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+        document.getElementById('confirmActionBtn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        // Khởi chạy ứng dụng khi tải trang
+        window.onload = function () {
+            lucide.createIcons();
+            renderChapterFilters();
+            renderQuestions();
+        };
+    </script>
+</body>
+</html>
